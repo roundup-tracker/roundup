@@ -84,6 +84,9 @@ Fixed:
   feedback to the user (e.g. in kanban system). Also Password
   placeholders returned on a GET were not recognized and could be
   installed as the item's (usually a user) password.
+- When an exception is handled in renderContext, the HTML interface
+  returns status code 400 not 200 in more cases when using 
+  the default error message. (John Rouillard)
 
 Features:
 

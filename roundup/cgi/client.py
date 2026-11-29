@@ -2558,6 +2558,7 @@ class Client:
         except templating.Unauthorised as message:
             raise Unauthorised(html_escape(str(message)))
         except Exception:
+            self.response_code = 400
             # everything else
             if self.instance.config.WEB_DEBUG:
                 return cgitb.pt_html(i18n=self.translator)
