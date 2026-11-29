@@ -106,6 +106,10 @@ Features:
   section. (John Rouillard)
 - Add ETag HTTP header and @etag data property to json payload
   returned by PUT rest request. (John Rouillard)
+- text email sent to admin on templating errors now includes
+  information on the template and location of error in the template.
+  Formerly, this info was only available in the HTML version of the
+  email. (John Rouillard)
 
 2026-07-13 2.6.0
 

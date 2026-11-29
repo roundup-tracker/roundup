@@ -2566,7 +2566,8 @@ class Client:
                 # If possible, send the HTML page template traceback
                 # to the administrator.
                 subject = "Templating Error: %s" % exc_info[1]
-                self.send_error_to_admin(subject, cgitb.pt_html(), format_exc())
+                self.send_error_to_admin(subject, cgitb.pt_html(),
+                                         cgitb.pt_text())
                 # Now report the error to the user.
                 return self._(default_err_msg)
             except Exception:
