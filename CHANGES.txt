@@ -113,6 +113,17 @@ Features:
   information on the template and location of error in the template.
   Formerly, this info was only available in the HTML version of the
   email. (John Rouillard)
+- issue2551440 - Support msgpack along with marshal. Add code
+  that allows serialized data to use: marshal (original), msgpack
+  if available, or both. If msgpack is available new/updated data
+  is serialised using msgpack while older marshal data can still
+  be read. If admin wishes they can exporttables/importtables
+  when using dbm backend to convert all permanent data to msgpack
+  when msgpack is available. (John Rouillard)
+- Update dump_dbm_sessions_db.py which can dump roundup anydbm
+  database files or otks/sessions files and decode the contents
+  into readable format. Useful when debugging dbm/redis
+  data. (John Rouillard)
 
 2026-07-13 2.6.0
 

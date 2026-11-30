@@ -25,12 +25,12 @@ __docformat__ = 'restructuredtext'
 # ruff: noqa: S302 - allow use of marshal
 
 import logging
-import marshal
 import os
 import re
 import shutil
 import time
 
+import roundup.anypy.marshal_ as marshal
 from roundup import date, hyperdb, password, roundupdb, security, support
 from roundup.anypy.dbm_ import anydbm, whichdb
 from roundup.anypy.strings import b2s, eval_import, is_us, repr_export

@@ -358,6 +358,50 @@ cards into columns or swimlanes using reserved properties. If a user
 drags a card to set a reserved property, Roundup returns a clear error
 message and lets the card return to its original spot.
 
+Non-relational database backends add support for msgpack format (info)
+----------------------------------------------------------------------
+
+If your tracker uses the anydbm backend (the ``db`` directory contains
+several files whose names start with ``journal`` and ``nodes``), you
+can now use another format to store serialized data.
+
+Dbm files store data and indexes, but they do not organize information
+into rows and columns like relational databases, such as SQLite,
+PostgreSQL, and MariaDB/MySQL. Instead, they work more like document
+or NoSQL databases. Roundup stores data as serialized documents
+(similar to rows in an SQL database) using Python’s standard marshal
+module. Starting with version 2.7.0, you can also use msgpack
+format. This format is:
+
+  * more secure,
+  * usually smaller,
+  * stable across Python versions,
+  * extendable to support more types (e.g. decimal.Decimal)
+
+You must install the msgpack module yourself, either with pip or
+through your operating system’s package manager.
+
+Once msgpack is available, you can:
+
+  1. Convert all your data to the new format.
+  2. Use both marshal and msgpack formats to store data.
+
+To use option 1, backup your database. Then use roundup-admin to run
+``exporttables``, move the database files to another location, and
+then use roundup-admin to run ``importtables`` to restore the saved
+data. Roundup will serialize all the imported data using msgpack.
+
+For option 2, Roundup uses msgpack for newly created or updated
+data. It also uses msgpack when reading existing data. If the
+serialized data Ia not in msg-pack format, Roundup automatically uses
+marshal instead. Over time, this process moves your data to the newer
+format, while older data remains in marshal format. Although marshal’s
+format can change between Python releases, the Roundup team has not
+heard of data loss caused by this.
+
+Data serialization is also used for session data when stored in dbm or
+redis databases.
+
 .. index:: Upgrading; 2.5.0 to 2.6.0
 
 Migrating from 2.5.0 to 2.6.0
