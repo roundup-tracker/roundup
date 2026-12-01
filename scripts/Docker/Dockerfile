@@ -26,9 +26,13 @@ ARG source=local
 # Note this is the index digest for the image, not the manifest digest.
 # The index digest is shared across archetectures (amd64, arm64 etc.)
 # while the manifest digest is unique per platform/arch.
-#     xapian install fails on 3.15.1-alpine3.24 aka 3-alpine.
-# this is the SHA for a newer 3.14.10-alpine3.24 
-ARG SHA256=5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67
+# This is the SHA for 3.15.2-alpine3.24
+ARG SHA256=0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+
+# Python version as a.b Used as path component for 
+# installation directory and COPY from install dir
+# in second build stage.
+ARG pythonversion=3.15
 
 # Set to any non-empty value to enable shell debugging for troubleshooting
 ARG VERBOSE=
@@ -36,10 +40,10 @@ ARG VERBOSE=
 # application directory
 ARG appdir=/usr/src/app
 
-# Python version as a.b Used as path component for 
-# installation directory and COPY from install dir
-# in second build stage.
-ARG pythonversion=3.14
+# due to SWIG binding issues in alpine, build a specific version of
+# xapian-core and xapian-bindings into the image. Do not use the xapian
+# libs provided by alpine.
+ARG xapian_version=2.1.0
 
 #FROM python:3-alpine via SHA256 sum
 FROM python@sha256:$SHA256 AS build 
@@ -56,18 +60,20 @@ WORKDIR $appdir
 #        g++ installs cc1plus needed by pip install
 RUN apk --no-cache upgrade; \
     apk --no-cache add \
+    doxygen \
     file \
     g++ \
     gcc \
     gpgme-dev \
-    libxapian \
     linux-headers \
     make \
     musl-dev \
     mysql-dev \
+    perl \
     postgresql-dev \
-    swig \
-    xapian-core-dev
+    python3-dev \
+    swig
+
 
 ARG pythonversion
 # verify that pythonversion matches the one in the image.
@@ -79,10 +85,6 @@ RUN image_python_version=$(python -c 'import sys; print("%s.%s"%sys.version_info
     fi
 
 # build xapian bindings:
-# file with sphinx build dependencies to remove after build
-# they are over 70MB of space.
-COPY scripts/Docker/sphinxdeps.txt .
-
 # suppress warning when running pip as root
 ENV PIP_ROOT_USER_ACTION=ignore
 
@@ -93,6 +95,7 @@ ENV PIP_ROOT_USER_ACTION=ignore
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 ARG VERBOSE
 ARG pythonversion
+ARG xapian_version
 
 RUN [ -z "${VERBOSE}" ] || set -xv; \
     CWD="$PWD" && \
@@ -105,25 +108,28 @@ RUN [ -z "${VERBOSE}" ] || set -xv; \
     else \
         echo "Nothing to pip update"; \
     fi; \
-    ls -l "/usr/local/lib/python${pythonversion}/site-packages"; \
-    VER=$(apk list -I 'xapian-core-dev' | \
-          sed 's/^xapian-core-dev-\([0-9.]*\)-.*/\1/') && \
+    ls -l "/usr/local/lib/python${pythonversion}/site-packages";
+
+# make xapian build a new layer.
+RUN [ -z "${VERBOSE}" ] || set -xv; \
+    export VER=$xapian_version; \
     cd /tmp && \
+    wget -q "https://oligarchy.co.uk/xapian/$VER/xapian-core-$VER.tar.xz" && \
+    tar -Jxvf "xapian-core-$VER.tar.xz" && \
     wget -q "https://oligarchy.co.uk/xapian/$VER/xapian-bindings-$VER.tar.xz" && \
     tar -Jxvf "xapian-bindings-$VER.tar.xz" && \
-    cd "xapian-bindings-$VER/" && \
+    ln -s "xapian-core-$VER" xapian-core && \
+    cd "xapian-core-$VER/" && \
     pip --no-cache-dir install sphinx && \
-    sed -i -e '/PYTHON3_SO=/s/distutils\.//g' \
-           -e '/PYTHON3_SO=/s/"SO"/"EXT_SUFFIX"/g' \
-           -e '/PYTHON3_CACHE_TAG=/s/imp;print(imp.get_tag())/sys;print(sys.implementation.cache_tag)/' \
-           -e '/PYTHON3_CACHE_OPT1_EXT=/s/imp\.get_tag()/sys.implementation.cache_tag/g' \
-           -e '/PYTHON3_CACHE_OPT1_EXT=/s/imp\b/importlib/g' \
-           configure && \
-    ./configure --prefix=/usr/local --with-python3 --disable-documentation && \
-    make && make install && \
+    ./configure && make -j 2 && make install &&  cd .. &&\
+    cd "xapian-bindings-$VER/" && \
+    ./configure --enable-maintainer-mode \
+       XAPIAN_CONFIG=/usr/local/bin/xapian-config \
+       PYTHON3=$(which python3.15) \
+      --with-python3 --disable-documentation --prefix=/usr/local && \
+    make -j 2 && make install && \
     pip uninstall --no-cache-dir -y sphinx && \
-    pip uninstall --no-cache-dir -y -r "$CWD/sphinxdeps.txt" && \
-    rm -rf /usr/local/share/doc/xapian-bindings
+    rm -rf /usr/local/share/doc/xapian-*
 
 # add requirements for pip here, e.g. Whoosh, gpg, zstd or other
 #   modules not installed in the base library.
@@ -215,10 +221,10 @@ RUN apk --no-cache upgrade; \
      brotli-libs \
      dumb-init \
      gpgme \
+     icu-libs \
      mariadb-connector-c \
      libpq \
      libstdc++ \
-     libxapian \
      zstd-libs; \
     upgrades="$(python3 -m pip --no-cache-dir --disable-pip-version-check \
 	list --outdated | awk 'NR > 2 {print $1}')"; \
@@ -249,6 +255,8 @@ ARG pythonversion
 COPY --from=build /usr/local/lib/python${pythonversion}/site-packages /usr/local/lib/python${pythonversion}/site-packages/
 COPY --from=build /usr/local/bin/roundup* /usr/local/bin/
 COPY --from=build /usr/local/share /usr/local/share/
+# get xapian core libraries since we don't use alpine's outdated ones.
+COPY --from=build /usr/local/lib /usr/local/lib/
 COPY scripts/Docker/roundup_start scripts/Docker/roundup_healthcheck ./
 
 # Do not run roundup as root. This creates roundup user and group.
