@@ -6,11 +6,11 @@ class. It's now also used for One Time Key handling too.
 """
 __docformat__ = 'restructuredtext'
 
-import marshal
 import os
 import random
 import time
 
+import roundup.anypy.marshal_ as marshal
 from roundup import hyperdb
 from roundup.anypy.dbm_ import anydbm, whichdb
 from roundup.anypy.html import html_escape as escape

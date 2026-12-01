@@ -19,14 +19,20 @@ to read when viewing (using redis-cli).
 """
 __docformat__ = 'restructuredtext'
 
-import marshal
 import time
 
 import redis
 
+import roundup.anypy.marshal_ as marshal
 from roundup.anypy.html import html_escape as escape
 from roundup.backends.sessions_common import SessionCommon
 from roundup.i18n import _
+
+# FIXME: document how admin can change this
+# to repr/eval using interfaces.py or other method.
+# binary serialized data is not readable when debugging.
+tostr = marshal.dumps
+todict = marshal.loads
 
 
 class BasicDatabase(SessionCommon):
@@ -36,12 +42,6 @@ class BasicDatabase(SessionCommon):
     '''
     name = None
     default_lifetime = 60 * 60 * 24 * 7  # 1 week
-
-    # FIXME: figure out how to allow admin to change this
-    # to repr/eval using interfaces.py or other method.
-    # marshalled data is not readable when debugging.
-    tostr = marshal.dumps
-    todict = marshal.loads
 
     def __init__(self, db):
         self.config = db.config
@@ -78,14 +78,14 @@ class BasicDatabase(SessionCommon):
             raise KeyError(_('Key %(key)s not found in %(name)s '
                              'database.') % {"name": self.name,
                                             "key": escape(infoid)})
-        return self.todict(v)[value]
+        return todict(v)[value]
 
     def getall(self, infoid):
         '''return all values associated with a key'''
         try:
             d = self.redis.get(self.makekey(infoid))
             if d is not None:
-                d = self.todict(d)
+                d = todict(d)
             else:
                 d = {}
             del d['__timestamp']
@@ -109,7 +109,7 @@ class BasicDatabase(SessionCommon):
         timestamp=None
         values = self.redis.get(infoid)
         if values is not None:
-            values = self.todict(values)
+            values = todict(values)
         else:
             values={}
         try:
@@ -129,7 +129,7 @@ class BasicDatabase(SessionCommon):
 
         values.update(newvalues)
 
-        self.redis.set(infoid, self.tostr(values))
+        self.redis.set(infoid, tostr(values))
         self.redis.expireat(infoid, int(values['__timestamp']))
     '''
 
@@ -152,7 +152,7 @@ class BasicDatabase(SessionCommon):
                 transaction.watch(infoid)
                 values = transaction.get(infoid)
                 if values is not None:
-                    values = self.todict(values)
+                    values = todict(values)
                 else:
                     values = {}
 
@@ -175,7 +175,7 @@ class BasicDatabase(SessionCommon):
                 values.update(newvalues)
 
                 transaction.multi()
-                transaction.set(infoid, self.tostr(values))
+                transaction.set(infoid, tostr(values))
                 transaction.expireat(infoid, int(values['__timestamp']))
                 try:
                     # assume this works or raises an WatchError

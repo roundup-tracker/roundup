@@ -20,12 +20,12 @@ messages, string properties and text files possible.
 '''
 __docformat__ = 'restructuredtext'
 
-import marshal
 import os
 import re
 import shutil
 import zlib
 
+import roundup.anypy.marshal_ as marshal
 from roundup.backends.indexer_common import Indexer as IndexerBase
 
 

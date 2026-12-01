@@ -288,6 +288,12 @@ zstd, brotli
   compress the response from Roundup as they transmit/proxy it to the
   client.
 
+msgpack
+  If msgpack_ is installed, it is used in place of marshal when
+  serializing data for storage in key/value databases like dbm or
+  redis. It's serial format is smaller than marshal and it may have
+  some additional security benefits.
+
 redis
   Storing ephemeral data: session keys, CSRF tokens etc. can be 
   performance bottleneck. You can choose to deploy a Redis_ database
@@ -2510,6 +2516,7 @@ the test.
 .. _mistune: https://pypi.org/project/mistune/
 .. _mod_python: https://github.com/grisha/mod_python
 .. _mod_wsgi: https://pypi.org/project/mod-wsgi/
+.. _msgpack: https://pypi.org/project/msgpack/
 .. _MySQLdb: https://pypi.org/project/mysqlclient/
 .. _nanoid: https://pypi.org/project/nanoid/
 .. _Olson tz database: https://www.iana.org/time-zones

@@ -167,6 +167,111 @@ edit it to look like::
 If you miss a form, you will see the error "Invalid request" when the
 submit is done using get.
 
+Check oldvalues/olddata for property in reactors (required)
+-----------------------------------------------------------
+
+A reactor is a type of detector that runs after a database change. For
+example Roundup sends an email after an issue changes using the
+nosyreactor. Reactors are called with these arguments:
+
+   a_reactor(db, cl, itemid, oldvalues)
+
+In Roundup 2.7, the data included in ``oldvalues`` (also called
+``olddata`` in some documentation) is changing. The specification says
+``oldvalues`` should only contain data for properties that actually
+changed. Before 2.7, ``oldvalues`` had an entry for every property,
+even properties that didn't change. Now you must check that your
+property exists in ``oldvalues`` before you try to access it using
+``oldvalues['property']``.
+
+Checking your code to verify this can take time. However, this change
+has several benefits:
+
+  * makes reactors run faster
+  * makes writing reactors faster and less complex
+  * makes a reactor operate like an auditor so both detectors types
+    behave the same
+  * the code matches the spec
+
+This example assumes your reactor sends an update when the issue
+status changes. You can skip the reactor if the status has not
+changed. Do this by adding an early return at the top of the reactor
+that looks like::
+
+   if 'status' not in oldvalues:
+       # status has not changed
+       return
+
+   # any code down here that accesses oldvalues['status']
+   # will work since we know status is a valid key.
+
+This replaces the longer and more expensive::
+
+    oldstatus = oldvalues.get('status')
+    newstatus = db.issue.get(nodeid, 'status')
+    if oldstatus == newstatus:
+        return
+
+which needs an expensive database lookup just to find out that you
+don't need to do anything.
+
+Sometimes you can't use an early return . You can change your code to
+use the ``get()`` method instead of brackets. Before::
+
+   old_status = oldvalues['status']
+
+after::
+
+   old_status = oldvalues.get('status')
+
+``old_status`` is set to the prior status value or ``None`` if
+``status`` is not in oldvalues.
+
+Another option is to check if the key exists in oldvalues before using
+it. For example::
+
+   if 'status' in oldvalues:
+      old_status = oldvalues['status']
+   else:
+      old_status = 'new'
+
+This is similar to the early return but is more localized and does an
+action beside returning.
+
+A last option is to use try/except to catch the ``KeyError`` that is
+generated when the key is missing from oldvalues. Here is an example::
+
+   try:
+      old_status = oldvalues['status']
+   except KeyError:
+      old_status = 'new'
+
+The preferred methods are to use the early return pattern or ``get()``
+methods.
+
+To find all your reactors, go to the ``detectors`` directory of your
+tracker. Search all the files for ``.react``. You should find lines
+like::
+
+    db.issue.react('create', nosyreaction)
+    db.issue.react('set', nosyreaction)
+
+(this example comes from the default nosyreaction.py supplied with
+your trackers). Then you can look at the referenced function
+(``nosyreaction`` in this example) and see how oldvalues is used.
+
+Trackers can be set up without reactors, so it's possible you won't
+find calls to react, but it is unusual.
+
+Besides reactors, ``oldvalues`` is passed to the function set to the
+``note_filter`` argument to ``nosymessage()``. The ``note_filter``
+function gets called with::
+
+    note_filter(original_note, issueid, db, db_class, oldvalues)
+
+and can change the message that is sent to users. If you use a
+``note_filter``, make sure the function uses ``oldvalues`` the right way.
+
 jQuery updated for jinja2, devel, responsive templates (recommended)
 --------------------------------------------------------------------
 
@@ -335,6 +440,72 @@ classic template directory into your tracker replacing the existing
 ``classhelper.js`` file. If you would like to adopt the
 ``<roundup-classhelper>`` web component, see the section `Add new
 classhelper to your templates (optional)`_.
+
+Changing reserved properties in the REST interface causes an error (info)
+-------------------------------------------------------------------------
+
+Starting with Roundup 2.7.0, submitting an item through the REST
+interface with PUT works differently. If a reserved property (id,
+creator, creation, actor, or activity) has a value that differs from
+the value in the database, the request returns a 400 error.
+
+If the reserved property values match the database, the PUT request
+will not be rejected just because it includes those properties.
+
+PATCH requests using the remove, add or replace operations will see a
+different error message than before. You will need to update your
+client code if you are parsing that error message rather than
+returning it to the user. The error message provides more information
+about the error.
+
+This change lets other interfaces, such as a kanban board, organize
+cards into columns or swimlanes using reserved properties. If a user
+drags a card to set a reserved property, Roundup returns a clear error
+message and lets the card return to its original spot.
+
+Non-relational database backends add support for msgpack format (info)
+----------------------------------------------------------------------
+
+If your tracker uses the anydbm backend (the ``db`` directory contains
+several files whose names start with ``journal`` and ``nodes``), you
+can now use another format to store serialized data.
+
+Dbm files store data and indexes, but they do not organize information
+into rows and columns like relational databases, such as SQLite,
+PostgreSQL, and MariaDB/MySQL. Instead, they work more like document
+or NoSQL databases. Roundup stores data as serialized documents
+(similar to rows in an SQL database) using Python’s standard marshal
+module. Starting with version 2.7.0, you can also use msgpack
+format. This format is:
+
+  * more secure,
+  * usually smaller,
+  * stable across Python versions,
+  * extendable to support more types (e.g. decimal.Decimal)
+
+You must install the msgpack module yourself, either with pip or
+through your operating system’s package manager.
+
+Once msgpack is available, you can:
+
+  1. Convert all your data to the new format.
+  2. Use both marshal and msgpack formats to store data.
+
+To use option 1, backup your database. Then use roundup-admin to run
+``exporttables``, move the database files to another location, and
+then use roundup-admin to run ``importtables`` to restore the saved
+data. Roundup will serialize all the imported data using msgpack.
+
+For option 2, Roundup uses msgpack for newly created or updated
+data. It also uses msgpack when reading existing data. If the
+serialized data Ia not in msg-pack format, Roundup automatically uses
+marshal instead. Over time, this process moves your data to the newer
+format, while older data remains in marshal format. Although marshal’s
+format can change between Python releases, the Roundup team has not
+heard of data loss caused by this.
+
+Data serialization is also used for session data when stored in dbm or
+redis databases.
 
 .. index:: Upgrading; 2.5.0 to 2.6.0
 

@@ -69,6 +69,8 @@ class _Type(object):
     def __init__(self, required=False, default_value=None, quiet=False):
         self.required = required
         self.__default_value = default_value
+        # See Class.get_quiet_props() for details on how this may be
+        # extended in the future.
         self.quiet = quiet
         # We do not allow updates if self.computed is True
         # For now only Multilinks (using the rev_multilink) can be computed
@@ -1252,6 +1254,17 @@ class Class:
 
     class_re = r'^([A-Za-z](?:[A-Za-z_0-9]*[A-Za-z_]+)?)$'
 
+    # FIXME: possible better performance by replacing:
+    #  hyperdb_reserved_props with a tuple
+    #
+    #  Then swap out hyperdb_reserved_props.intersect(dict)
+    #  with a call to (commented out) def check_reserved(props) defined
+    #  below. Also swap hyperdb_reserved_props.union(props_list) with:
+    #  hyperdb_reserved_props + props_list in rest of code.
+
+    hyperdb_reserved_props = frozenset(('id', 'creation', 'activity',
+                                        'creator', 'actor'))
+
     def __init__(self, db, classname, **properties):
         """Create a new class with a given name and property specification.
 
@@ -1263,10 +1276,10 @@ class Class:
         The keyword arguments in 'properties' must map names to property
         objects, or a TypeError is raised.
         """
-        for name in ['creation', 'activity', 'creator', 'actor']:
-            if name in properties:
-                raise ValueError('"creation", "activity", "creator" and '
-                                 '"actor" are reserved')
+
+        bad_props = Class.hyperdb_reserved_props.intersection(properties)
+        if bad_props:
+            raise ValueError(self.format_reserved_prop_error(bad_props))
 
         if not re.match(self.class_re, classname):
             raise ValueError('Class name %s is not valid. It must start '
@@ -1336,14 +1349,9 @@ class Class:
         #          propvalues. If class has key prop, ValueError is
         #          raised.
 
-        if 'id' in propvalues:
-            raise KeyError('"id" is reserved')
-
-        if ('creator' in propvalues or 'actor' in propvalues or
-                'creation' in propvalues or 'activity' in propvalues):
-            raise KeyError('"creator", "actor", "creation" and '
-                           '"activity" are reserved')
-
+        bad_props = Class.hyperdb_reserved_props.intersection(propvalues)
+        if bad_props:
+            raise KeyError(self.format_reserved_prop_error(bad_props))
         newid = self.create_inner(**propvalues)
         self.fireReactors('create', newid, None)
         return newid
@@ -1388,7 +1396,7 @@ class Class:
             else:
                 oldvalues[name] = None
 
-    def set(self, nodeid, **propvalues):
+    def set(self, nodeid, **propvalues):   # Class
         """Modify a property on an existing node of this class.
 
         The set operation triggers detectors and can be vetoed.
@@ -1424,13 +1432,9 @@ class Class:
         if not propvalues:
             return propvalues
 
-        if 'id' in propvalues:
-            raise KeyError('"id" is reserved')
-
-        if ('creator' in propvalues or 'actor' in propvalues or
-                'creation' in propvalues or 'activity' in propvalues):
-            raise KeyError('"creator", "actor", "creation" and '
-                           '"activity" are reserved')
+        bad_props = Class.hyperdb_reserved_props.intersection(propvalues)
+        if bad_props:
+            raise KeyError(self.format_reserved_prop_error(bad_props))
 
         oldvalues = copy.deepcopy(self.db.getnode(self.classname, nodeid))
 
@@ -1438,8 +1442,32 @@ class Class:
         # backend has a schema that fills in missing values.
         self.initialize_missing_props(oldvalues)
 
+        # set_inner removes entries from propvalues where the value is
+        # not changed.
         propvalues = self.set_inner(nodeid, **propvalues)
+
+        # filter oldvalues to only changed values
+        oldvalues = {prop: val for prop, val in oldvalues.items() if
+                     prop in propvalues}
+
+        # Pass all changed props here, even quiet ones so the reactors
+        # can react. Note: roundupdb.py:generateChangeNote implements
+        # it's own filter for quiet props.
         self.fireReactors('set', nodeid, oldvalues)
+
+        # Return all changed props if the request arrived via API:
+        # "rest" or "xmlrpc". Otherwise filter out quiet props so they
+        # are not announced to the user in the web interface.
+
+        # FIXME: see get_quiet_props() docstring for future possible
+        # return value. We may have to move if statment inside for
+        # loop if need to enforce quiet on a per prop level for rest
+        # or xmlrpc.
+        api_source = self.db.tx_Source in ["rest", "xmlrpc"]
+        if not api_source:
+            for k in self.get_quiet_props():
+                propvalues.pop(k, None)
+
         return propvalues
 
     def set_inner(self, nodeid, **propvalues):
@@ -2069,6 +2097,49 @@ class Class:
         """
         raise NotImplementedError
 
+    def get_quiet_props(self, propnames: list[str]|None =None) -> dict[str, tuple]:
+        """Return a dict of property names mapping to a tuple where
+           the first item is a property object.
+
+              dict("propname", (prop,)
+
+           All properties that have the "quiet" flag set will be
+           returned in addition to all properties in the propnames
+           parameter.
+
+           At this time quiet is a boolean. At some point it may be a
+           list/tuple of scopes where the property should be quiet.
+           For example ("web", "history") would indicate: suppress
+           announcement/display in the confirmation message on the
+           web, and in history/jounral output. It would allow the
+           property change to be sent via email/nosy list. Possible
+           values:
+
+             'web' - change removed in web interface
+             'changenote' - remove in email changenote
+             'history' - not shown in history/journal by default
+             'rest' - not listed in the PUT response (showing what changed)
+                      as a changed prop
+             'xmlrpc' - similar to rest if xmlrpc returns change list, but
+                        I think xmlrpc only returns a status, not change info
+                        so this may be a no-op.
+
+           Setting quiet=True acts like: ('web', 'changenote', 'history')
+
+           A prop for a returned item could look like:
+
+              dict("propname", (prop, {'web', 'changenote', 'history'}))
+
+           Returning prop may be YAGNI, but I wanted get_quiet_props() to
+           be similar to get_required_props(), hence return the prop.
+        """
+        if propnames is None:
+            propnames = []
+        props = self.getprops(protected=False)
+        pdict = {p: (props[p],) for p in propnames}
+        pdict.update([(k, (v,)) for k, v in props.items() if v.quiet])
+        return pdict
+
     def get_required_props(self, propnames=None):
         """Return a dict of property names mapping to property objects.
         All properties that have the "required" flag set will be
@@ -2090,6 +2161,10 @@ class Class:
         may collide with the names of existing properties, or a ValueError
         is raised before any properties have been added.
         """
+        bad_props = Class.hyperdb_reserved_props.intersection(properties)
+        if bad_props:
+            raise ValueError(self.format_reserved_prop_error(bad_props))
+
         for key in properties:
             if key in self.properties:
                 raise ValueError(key)
@@ -2103,6 +2178,46 @@ class Class:
                 # index them under (classname, nodeid, property)
                 self.db.indexer.add_text((self.classname, nodeid, prop),
                                          str(self.get(nodeid, prop)))
+
+    # @classmethod
+    # def check_reserved(cls, props):
+    #     """Alternate way to check for reserved prop use rather than
+    #        Class.hyperdb_reserved_props.intersection(properties)
+    #        if the intersection turns out to be a bottleneck.
+    #        This method also returns a list of reserved props.
+    #     """
+    #     r = []
+    #     if not ("id" in props or "activity" in props or \
+    #             "actor" in props or "creation" in props or "creator" in props):
+    #         return r
+    #     hrp = cls.hyperdb_reserved_props
+    #     for p in props:
+    #         if p in hrp:
+    #             r.append(p)
+    #     return r
+
+    @classmethod
+    def format_reserved_prop_error(cls, bad_prop=()):
+        """Generate an error message with details on reserved props
+           and which were used.
+        """
+        # FIXME: make the output message translatable since it is
+        #  user visible.  Not sure if creating a list of bad props:
+        #  "a, b" makes it untranslatable.  "a" and "b" could be
+        #  translated separately to A, B but what does "A, B" parse
+        #  like in a rtl language or in Chinese/Japanese? Probably
+        #  need babel, but not ready to make that a requirement yet.
+
+        # consistent order for properties and bad_prop
+        # makes testing easier.
+        pp = sorted(cls.hyperdb_reserved_props)
+        found_props = ", ".join(["'%s'" % p for p in sorted(bad_prop)])
+
+        # with multiple properties, the word 'property' is incorrect
+        # but usual case is one property.
+        found = "Found property %s: " % found_props
+        return '%s%s, and %s property names are reserved.' % (
+            found, ', '.join(pp[:-1]), pp[-1])
 
     #
     # Detector interface
@@ -2331,9 +2446,23 @@ class FileClass:
     def create(self, **propvalues):
         """ snaffle the file propvalue and store in a file
         """
+        # This is first since r/o database is a bigger issue
+        if self.db.journaltag is None:
+            raise DatabaseError(_('Database open read-only'))
+
         # we need to fire the auditors now, or the content property won't
         # be in propvalues for the auditors to play with
         self.fireAuditors('create', None, propvalues)
+
+        # sanity checks on propvalues, include mods by auditors.
+        #   FIXME: Unlike set() we don't check to see if propvalues is
+        #          empty why? Need to define what happens when no
+        #          propvalues. If class has key prop, ValueError is
+        #          raised.
+
+        bad_props = Class.hyperdb_reserved_props.intersection(propvalues)
+        if bad_props:
+            raise KeyError(self.format_reserved_prop_error(bad_props))
 
         # now remove the content property so it's not stored in the db
         content = propvalues['content']
@@ -2477,15 +2606,9 @@ class FileClass:
                     continue
                 self.db.indexer.add_text((self.classname, nodeid, prop), value)
 
-    def set(self, itemid, **propvalues):
-        """ Snarf the "content" propvalue and update it in a file
+    def initialize_missing_props(self, oldvalues):
+        """If backend doesn't have a schema to intialize props, do it here.
         """
-        self.fireAuditors('set', itemid, propvalues)
-
-        # create the oldvalues dict - fill in any missing values
-        oldvalues = copy.deepcopy(self.db.getnode(self.classname, itemid))
-        # The following is redundant for rdbms backends but needed for anydbm
-        # the performance impact is so low we that we don't factor this.
         for name, prop in self.getprops(protected=0).items():
             if name in oldvalues:
                 continue
@@ -2494,6 +2617,30 @@ class FileClass:
             else:
                 oldvalues[name] = None
 
+    def set(self, itemid, **propvalues):   # FileClass
+        """ Snarf the "content" propvalue and update it in a file
+        """
+        # This is first since r/o database is a bigger issue
+        if self.db.journaltag is None:
+            raise DatabaseError(_('Database open read-only'))
+
+        self.fireAuditors('set', itemid, propvalues)
+
+        # sanity checks on propvalues, include mods by auditors.
+        if not propvalues:
+            return propvalues
+
+        bad_props = Class.hyperdb_reserved_props.intersection(propvalues)
+        if bad_props:
+            raise KeyError(self.format_reserved_prop_error(bad_props))
+
+        # create the oldvalues dict - fill in any missing values
+        oldvalues = copy.deepcopy(self.db.getnode(self.classname, itemid))
+
+        # fill in any missing values - method can be replaced if
+        # backend has a schema that fills in missing values.
+        self.initialize_missing_props(oldvalues)
+
         # now remove the content property so it's not stored in the db
         content = None
         if 'content' in propvalues:
@@ -2501,6 +2648,8 @@ class FileClass:
             del propvalues['content']
 
         # do the database update
+        # set_inner removes entries from propvalues where the value is
+        # not changed.
         propvalues = self.set_inner(itemid, **propvalues)
 
         # do content?
@@ -2516,8 +2665,23 @@ class FileClass:
                                          index_content, mime_type)
             propvalues['content'] = content
 
+        # filter oldvalues to only changed values including content
+        # if set.
+        oldvalues = {prop: val for prop, val in oldvalues.items() if
+                     prop in propvalues}
+
         # fire reactors
         self.fireReactors('set', itemid, oldvalues)
+
+        # Return all changed props if the request arrived via API:
+        # "rest" or "xmlrpc". Otherwise filter out quiet props so they
+        # are not announced to the user in the web interface.
+        # see FIXME in Class.set for get_quiet_props() future direction
+        api_source = self.db.tx_Source in ["rest", "xmlrpc"]
+        if not api_source:
+            for k in self.get_quiet_props():
+                propvalues.pop(k, None)
+
         return propvalues
 
 

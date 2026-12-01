@@ -2558,6 +2558,7 @@ class Client:
         except templating.Unauthorised as message:
             raise Unauthorised(html_escape(str(message)))
         except Exception:
+            self.response_code = 400
             # everything else
             if self.instance.config.WEB_DEBUG:
                 return cgitb.pt_html(i18n=self.translator)
@@ -2566,7 +2567,8 @@ class Client:
                 # If possible, send the HTML page template traceback
                 # to the administrator.
                 subject = "Templating Error: %s" % exc_info[1]
-                self.send_error_to_admin(subject, cgitb.pt_html(), format_exc())
+                self.send_error_to_admin(subject, cgitb.pt_html(),
+                                         cgitb.pt_text())
                 # Now report the error to the user.
                 return self._(default_err_msg)
             except Exception:
