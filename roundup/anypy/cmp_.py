@@ -80,6 +80,13 @@ def _test():
 
     Comp = NoneAndDictComparable
 
+    try:
+        assert False
+    except AssertionError:
+        pass
+    else:
+        raise RuntimeError("Assert is disabled. Remove -O flag from python command.")
+
     assert Comp(None) < Comp(0)
     assert Comp(None) < Comp('')
     assert Comp(None) < Comp({})

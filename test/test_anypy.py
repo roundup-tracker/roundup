@@ -1,9 +1,12 @@
 """Random tests for anypy modules"""
 
 
+import importlib
 import unittest
+
+from roundup.anypy import marshal_
 from roundup.anypy.strings import repr_export, eval_import
-from roundup.anypy.cmp_ import _test
+from roundup.anypy.cmp_ import _test as cmp__test
 
 import sys
 _py3 = sys.version_info[0] > 2
@@ -62,4 +65,25 @@ class StringsTest(unittest.TestCase):
 class MiscTest(unittest.TestCase):
 
     def test_cmp_(self):
-        _test()
+        cmp__test()
+
+    def test_marshal_(self):
+        """This could be optimized by checking to see if msgpack is
+           loaded, and if marshal needs testing in  second pass"""
+
+        # test normal flow use msgpack if installed.
+        m = marshal_._test()
+        self.assertIn(m, ["marshal", "msgpack"])
+
+        # force msgpack to not be used
+        sys.modules['msgpack'] = None
+        importlib.reload(marshal_)
+        # test msgpack not available
+        m = marshal_._test()
+        self.assertEqual(m, "marshal")
+
+        # allow other tests to reload msgpack if available.
+        del sys.modules['msgpack']
+
+        # reload marshal_ so future tests are set up correctly.
+        importlib.reload(marshal_)

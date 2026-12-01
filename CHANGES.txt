@@ -72,6 +72,25 @@ Fixed:
   change done in 2.6.0 to replace bare except by except exception was
   incorrect and made handling templating errors difficult and caused
   to hanging clients on templating errors. (John Rouillard).
+- define reserved property names in one location, use in multiple
+  locations. Add method to produce more detailed error messages when
+  they are used. Add reserved property check to addprop(). (Possible
+  minor performance regression but better DRY and error reporting.)
+  (John Rouillard)
+- issue2551437 - Clean up REST API handling of reserved or Password
+  hyperdb props. Reject changed reserved props (as returned by a GET
+  request) when submitted. Before it used to always ignore reserved
+  props even when being set to a different value. This improves
+  feedback to the user (e.g. in kanban system). Also Password
+  placeholders returned on a GET were not recognized and could be
+  installed as the item's (usually a user) password.
+- When an exception is handled in renderContext, the HTML interface
+  returns status code 400 not 200 in more cases when using 
+  the default error message. (John Rouillard)
+- issue2551433 - Restrict values in reactor oldvalues to changed
+  values only.  The last parameter passed to a reactor (usually named
+  oldvalues/olddata) should only have keys for properties that have
+  changed in the current transaction. (John Rouillard)
 
 Features:
 
@@ -94,6 +113,21 @@ Features:
   section. (John Rouillard)
 - Add ETag HTTP header and @etag data property to json payload
   returned by PUT rest request. (John Rouillard)
+- text email sent to admin on templating errors now includes
+  information on the template and location of error in the template.
+  Formerly, this info was only available in the HTML version of the
+  email. (John Rouillard)
+- issue2551440 - Support msgpack along with marshal. Add code
+  that allows serialized data to use: marshal (original), msgpack
+  if available, or both. If msgpack is available new/updated data
+  is serialised using msgpack while older marshal data can still
+  be read. If admin wishes they can exporttables/importtables
+  when using dbm backend to convert all permanent data to msgpack
+  when msgpack is available. (John Rouillard)
+- Update dump_dbm_sessions_db.py which can dump roundup anydbm
+  database files or otks/sessions files and decode the contents
+  into readable format. Useful when debugging dbm/redis
+  data. (John Rouillard)
 
 2026-07-13 2.6.0
 
