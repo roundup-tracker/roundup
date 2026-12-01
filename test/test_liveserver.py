@@ -2129,6 +2129,18 @@ class TestPostgresWsgiServer(BaseTestCases, WsgiSetup):
              """)
             f.write(auditor)
 
+        # set up template file to call util.username
+        replace_in_file("%s/html/msg.item.html" % cls.dirname,
+                        "utils.local_replace(context.content.hyperlinked())",
+                        "utils.username(utils.local_replace(context.content.hyperlinked()))")
+
+        # install testing for different types of templating utils
+        # including classes, strings, lists....
+        shutil.copy2("test/resources/home.utils_testing.html",
+                     "%s/html/home.utils_testing.html" % cls.dirname)
+        shutil.copy2("test/resources/utils_testing.py",
+                     "%s/extensions/utils_testing.py" % cls.dirname)
+
         # open the database
         cls.db = cls.instance.open('admin')
 
