@@ -3805,7 +3805,65 @@ class TestCase():
         # we just reflected the original node so no changes.
         self.assertEqual(results['data']['attribute'], {})
 
+        # change password - using plaintext value
+        reflect_form.list = [cgi.MiniFieldStorage(k, v)
+                     for k,v in original_value['data']['attributes'].items()
+                             if k not in {'password'}]
+        reflect_form.list.append(cgi.MiniFieldStorage('@etag', etag))
+        reflect_form.list.append(cgi.MiniFieldStorage(
+            'password', "not-random"))
+        results = self.server.put_element('user', self.joeid, reflect_form)
+        print(results)
+        self.assertEqual(self.dummy_client.response_code, 200)
+        # verify db password is changed.
+        self.assertTrue(self.db.user.get(self.joeid, 'password') ==
+                        'not-random')
+        # we changed password - since the person getting the response
+        # already had the plain text password, they get the encrypted
+        # value if they want to verify.
+        print(results['data']['attribute'])
+        self.assertEqual(results['data']['attribute'],
+                         {'password':
+                          self.db.user.get(self.joeid, 'password')})
+
+        # re-initialize original_value since database data has changed
+        # and activity at least is different.
+        original_value = self.server.get_element('user', self.joeid,
+                                                 form_w_protected_get)
+        del original_value['data']['attributes']['roles'] # see above for why
+
+        # change password - using raw encrypted form
+        etag = original_value['data']['@etag']
+
+        reflect_form.list = [cgi.MiniFieldStorage(k, v)
+                     for k,v in original_value['data']['attributes'].items()
+                             if k not in {'password'}]
+        reflect_form.list.append(cgi.MiniFieldStorage('@etag', etag))
+        reflect_form.list.append(cgi.MiniFieldStorage(
+            'password', str(password.Password('random'))))
+        results = self.server.put_element('user', self.joeid, reflect_form)
+        print(results)
+        self.assertEqual(self.dummy_client.response_code, 200)
+        # verify db password is changed.
+        self.assertTrue(self.db.user.get(self.joeid, 'password') ==
+                        'random')
+        # we changed password - since the person getting the response
+        # already had the plain text password, they get the encrypted
+        # value if they want to verify.
+        print(results['data']['attribute'])
+        self.assertEqual(results['data']['attribute'],
+                         {'password':
+                          self.db.user.get(self.joeid, 'password')})
+
+        # force reset the password for other tests.
+        self.db.user.set(self.joeid, password=password.Password('random'))
         
+        # re initialize original_value since database data has changed
+        # and activity at least is different.
+        original_value = self.server.get_element('user', self.joeid,
+                                                 form_w_protected_get)
+        del original_value['data']['attributes']['roles'] # see above for why
+
         # We are joe, so check we can't change admin's details
         results = self.server.put_element('user', '1', form)
         self.assertEqual(self.dummy_client.response_code, 403)

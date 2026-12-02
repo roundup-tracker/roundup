@@ -480,7 +480,7 @@ class RestfulInstance(object):
         if dicttoxml:  # add xml if supported
             self.__accepted_content_type["application/xml"] = "xml"
 
-    def props_from_args(self, cl, args, itemid=None, skip_protected=True):
+    def props_from_args(self, cl, args, itemid=None, *, skip_protected=False):
         """Construct a list of properties from the given arguments,
         and return them after validation.
 
@@ -551,13 +551,10 @@ class RestfulInstance(object):
                 # report bad props as this is an error.
                 raise UsageError("Property %s not found in class %s" % (key,
                                         cl.classname))
-            elif (value and value[0] == '[' and # char test for placeholder
-                  password.Password.is_placeholder(value)):
-                    # remove any property with a value that looks like a
-                    # password placeholder so we don't set a password to
-                    # the placeholder value.
-                    continue
-            props[key] = self.prop_from_arg(cl, key, value, itemid)
+            try:
+                props[key] = self.prop_from_arg(cl, key, value, itemid)
+            except password.PasswordPlaceholderValue as e:
+                continue
 
         return props
 
@@ -1454,8 +1451,7 @@ class RestfulInstance(object):
             raise NotFound('Class %s not found' % class_name)
         class_obj = self.db.getclass(class_name)
 
-        props = self.props_from_args(class_obj, input_payload.value, item_id,
-                                     skip_protected=False)
+        props = self.props_from_args(class_obj, input_payload.value, item_id)
 
         db_uid = self.db.getuid()
         for p in props:
@@ -1763,8 +1759,8 @@ class RestfulInstance(object):
             }
         else:
             # else patch operation is processing data
-            props = self.props_from_args(class_obj, input_payload.value, item_id,
-                                         skip_protected=False)
+            props = self.props_from_args(class_obj, input_payload.value,
+                                         item_id)
 
             required_props = class_obj.get_required_props()
             for prop in props:
