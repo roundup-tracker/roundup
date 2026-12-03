@@ -201,15 +201,14 @@ The sites theme is under wiki/wiki/data/plugin/theme/roundup.py.  Last
 updated by emailing Thomas 2/2021. Images/icons and css under
 wiki/_static.
 
-Backups are assumed to be done by Waldmann-edv. There does not appear
-to be a way to get access to the underlying filesystem via ssh or to
-do a backup/tarball via with web.
+Backups are done by Waldmann-edv. The WikiBackup page allows
+downloading of a daily snapshot of the wiki for admin users.
 
 DNS
 ===
 Thomas Waldman is also our DNS manager. All changes should go to him
 at email: info AT waldmann-edv DOT de.
 
-Richard Jones still owns/pays for the roundup-tracker.org domain.
-It expires on: 2027-01-06T10:49:58Z.
-
+John Rouillard owns/pays for the roundup-tracker.org domain.  It
+expires on: 2030-01-06T10:49:58Z. Richard Jones is still an admin for
+the domain.
