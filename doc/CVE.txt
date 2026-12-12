@@ -84,9 +84,11 @@
 Roundup CVE
 ===========
 
-This is a list of remediation for CVE's that are not fixed in the
-latest release. When the latest release fixes the CVE, see `the
-upgrading doc <upgrading.html>`_ for these details.
+This is a list of remediation for CVE's or other security issues that
++are not fixed in the latest release. When the latest release fixes the
++CVE, see `the upgrading doc <upgrading.html>`_ for these details.  Due
++to delays in getting CVE's issued, some of these are security
++advisories without actual CVE numbers.
 
 .. contents::
    :local:
@@ -94,53 +96,53 @@ upgrading doc <upgrading.html>`_ for these details.
 
 .. comment: _CVE-2026-csrfL:
 
-.. note::
+    .. note::
 
-   Releases of Roundup from 2.0.0 to 2.5.0 do not check for cross site
-   request forgeries (CSRF) when using the ``PATCH`` method. Release
-   2.6 fixes this issue. If you are running 2.6.0 you don't have to do
-   anything.
+       Releases of Roundup from 2.0.0 to 2.5.0 do not check for cross site
+       request forgeries (CSRF) when using the ``PATCH`` method. Release
+       2.6 fixes this issue. If you are running 2.6.0 you don't have to do
+       anything.
 
-.. comment: include:: upgrading.txt
-   :start-after: .. comment: _CVE-2026-csrfL:
-   :end-before: .. comment:
+    .. comment: include:: upgrading.txt
+       :start-after: .. comment: _CVE-2026-csrfL:
+       :end-before: .. comment:
 
 .. comment: _CVE-2026-history_propL:
 
-.. note::
+    .. note::
 
-   If you are running versions 1.6.0 to version 2.5 the filtering of
-   history/journal items does not work correctly if the property is
-   protected by a check function. Release 2.6.0 fixes this. If you are
-   running 2.6.0, you don't have to do anything.
+       If you are running versions 1.6.0 to version 2.5 the filtering of
+       history/journal items does not work correctly if the property is
+       protected by a check function. Release 2.6.0 fixes this. If you are
+       running 2.6.0, you don't have to do anything.
 
-.. comment: include:: upgrading.txt
-   :start-after: .. comment: _CVE-2026-history_prop:
-   :end-before: .. comment:
+    .. comment: include:: upgrading.txt
+       :start-after: .. comment: _CVE-2026-history_prop:
+       :end-before: .. comment:
 
 .. comment _CVE-2024-39124L::
 
-.. comment note::
+    .. comment note::
 
-   Prior to the release of Roundup 2.4.0, you can access updated
-   tracker templates that address CVE-2024-39124 from
-   `CVE-2024-39124-templates.zip
-   <../CVE-2024-39124-templates.zip>`_. Download and extract the zip
-   file to generate a templates subdirectory containing the classic,
-   minimal and other tracker templates.
+       Prior to the release of Roundup 2.4.0, you can access updated
+       tracker templates that address CVE-2024-39124 from
+       `CVE-2024-39124-templates.zip
+       <../CVE-2024-39124-templates.zip>`_. Download and extract the zip
+       file to generate a templates subdirectory containing the classic,
+       minimal and other tracker templates.
 
-.. comment include:: upgrading.txt
-   :start-after: .. _CVE-2024-39124L:
-   :end-before: .. comment:
+    .. comment include:: upgrading.txt
+       :start-after: .. _CVE-2024-39124L:
+       :end-before: .. comment:
 
 .. comment CVE-2024-39125L:
 
-.. comment include:: upgrading.txt
-   :start-after: .. _CVE-2024-39125L:
-   :end-before: .. comment:
+    .. comment include:: upgrading.txt
+       :start-after: .. _CVE-2024-39125L:
+       :end-before: .. comment:
 
 .. comment CVE-2024-39126L:
   
-.. comment include:: upgrading.txt
-   :start-after: .. _CVE-2024-39126L:
-   :end-before: .. comment: end of CVE include marker
+    .. comment include:: upgrading.txt
+       :start-after: .. _CVE-2024-39126L:
+       :end-before: .. comment: end of CVE include marker
