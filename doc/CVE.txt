@@ -50,6 +50,10 @@
 
    .. _CVE-2024-39124L:
 
+   .. note:
+
+      Some useful preamble which is optional.
+
    .. include:: upgrading.txt
       :start-after: .. comment: _CVE-2024-39124L:
       :end-before: .. comment: end of CVE
@@ -70,8 +74,21 @@
    When the release is ready, replace 'comment: _CVE' with '_CVE' in
    upgrading.txt. This makes the anchors in upgrading.txt live.
 
-   Then comment out the '_CVE' directives in CVE.txt. This will
-   generate an empty placeholder CVE.txt, but that's ok.
+   Then comment out the '_CVE' directives in CVE.txt using: 'comment:'
+   and indent the body of the anchor so it looks like:
+
+   .. comment: _CVE-2024-39124L:
+
+      .. note:
+
+          Some useful preamble which is optional.
+
+       .. include:: upgrading.txt
+          :start-after: .. comment: _CVE-2024-39124L:
+          :end-before: .. comment: end of CVE
+
+   This will disable the note/include since they are in the shadow of
+   the '.. comment: _CVE...'.
 
    No change needs to happen to security.txt as it's using a :ref: and
    we just changed the location for the ref so sphinx will get the
@@ -85,10 +102,10 @@ Roundup CVE
 ===========
 
 This is a list of remediation for CVE's or other security issues that
-+are not fixed in the latest release. When the latest release fixes the
-+CVE, see `the upgrading doc <upgrading.html>`_ for these details.  Due
-+to delays in getting CVE's issued, some of these are security
-+advisories without actual CVE numbers.
+are not fixed in the latest release. When the latest release fixes the
+CVE, see `the upgrading doc <upgrading.html>`_ for these details.  Due
+to delays in getting CVE's issued, some of these are security
+advisories without actual CVE numbers.
 
 .. contents::
    :local:
@@ -103,7 +120,7 @@ This is a list of remediation for CVE's or other security issues that
        2.6 fixes this issue. If you are running 2.6.0 you don't have to do
        anything.
 
-    .. comment: include:: upgrading.txt
+    .. include:: upgrading.txt
        :start-after: .. comment: _CVE-2026-csrfL:
        :end-before: .. comment:
 
@@ -116,13 +133,13 @@ This is a list of remediation for CVE's or other security issues that
        protected by a check function. Release 2.6.0 fixes this. If you are
        running 2.6.0, you don't have to do anything.
 
-    .. comment: include:: upgrading.txt
+    .. include:: upgrading.txt
        :start-after: .. comment: _CVE-2026-history_prop:
        :end-before: .. comment:
 
-.. comment _CVE-2024-39124L::
+.. comment: _CVE-2024-39124L:
 
-    .. comment note::
+    .. note::
 
        Prior to the release of Roundup 2.4.0, you can access updated
        tracker templates that address CVE-2024-39124 from
@@ -131,18 +148,18 @@ This is a list of remediation for CVE's or other security issues that
        file to generate a templates subdirectory containing the classic,
        minimal and other tracker templates.
 
-    .. comment include:: upgrading.txt
+    .. include:: upgrading.txt
        :start-after: .. _CVE-2024-39124L:
        :end-before: .. comment:
 
 .. comment CVE-2024-39125L:
 
-    .. comment include:: upgrading.txt
+    .. include:: upgrading.txt
        :start-after: .. _CVE-2024-39125L:
        :end-before: .. comment:
 
 .. comment CVE-2024-39126L:
-  
-    .. comment include:: upgrading.txt
+
+    .. include:: upgrading.txt
        :start-after: .. _CVE-2024-39126L:
        :end-before: .. comment: end of CVE include marker
