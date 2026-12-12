@@ -7,6 +7,13 @@
   <meta http-equiv="Content-Type"
         tal:attributes="content string:text/html;; charset=${request/client/charset}" />
   <script tal:replace="structure request/base_javascript"></script>
+  <script tal:attributes="nonce request/client/client_nonce;
+			  data-sending_translation
+			  python:i18n.gettext('Sending...')"
+	  tal:content="structure
+		       python:utils.expandfile('submit_feedback.js',
+		       {'sending': ''})">
+  </script>
   <metal:x define-slot="more-javascript" />
  </head>
  <body tal:attributes="class request/classname"

@@ -68,6 +68,9 @@
     <script src='@@file/jquery-1.12.4.min.js'></script>
     <script src='@@file/bootstrap.min.js'></script>
     <script src='@@file/datecopy.min.js'></script>
+    <script nonce="{{ request.client.client_nonce }}"
+	    data-sending_translation="{{ i18n.gettext('Sending...') }}"
+	    src='@@file/submit_feedback.js'></script>
     {% block extrajs %} {% endblock %}
   </body>
 </html>

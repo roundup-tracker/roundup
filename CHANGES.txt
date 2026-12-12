@@ -128,6 +128,11 @@ Features:
   database files or otks/sessions files and decode the contents
   into readable format. Useful when debugging dbm/redis
   data. (John Rouillard)
+- add feedback when submitting forms; disable submit button to prevent
+  double submit, change button label and activate loading
+  spinner. Work inspired by patch from EkriirkE (Erik Johnson) on
+  GitHub. I didn't use his patch, but it was responsible for the
+  work. (John Rouillard)
 
 2026-07-13 2.6.0
 

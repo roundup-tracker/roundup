@@ -441,6 +441,197 @@ classic template directory into your tracker replacing the existing
 ``<roundup-classhelper>`` web component, see the section `Add new
 classhelper to your templates (optional)`_.
 
+Better Form Submission Feedback (optional)
+------------------------------------------
+
+Forms like issue.item or keyword.item have a submit button. When
+it is clicked (or the form is submitted by other means), there is
+no feedback to the user that the form is being submitted.
+Clicking on the button again displays an alert asking the user to
+be patient. If the new page loads quickly, the user may not even
+be aware that it has reloaded.
+
+This release adds feedback to these submissions by:
+
+1. disabling the submit button (it will be enabled on a new page)
+#. changing the label on the button to "Sending..." (which can be
+   translated into the local language). (will be changed on the
+   new page)
+#. adding a spinner before the button (that respects the user's
+   reduced-motion setting) (will not be present on the new page)
+
+If your form does not have an ``onSubmit`` attribute or has this
+attribute::
+
+     onSubmit="return submit_once()"
+
+it should get the new feedback.
+
+Some forms have other onSubmit handlers that perform validation
+checks (e.g. for required fields).  These forms will not show the
+enhanced feedback.
+
+If you added your own third-party JavaScript validation
+libraries, they may run after Roundup’s feedback or submit_once()
+code. This can leave the form in a strange state. Roundup
+disables the submit button, but the the third-party check fails
+and precents the form from being sent. Even after fixing the
+problem, the user is unable to submit the form again.
+
+Roundup’s submit handler re-enables the button 10 seconds after
+it is clicked. This allows the user to submit the fixe form. If
+submitting an update takes more than 10 seconds, open the
+``submit_feedback.js`` file, find the ``setTimeout`` call, and
+increase the delay from 10000 milliseconds.
+
+Adding this requires 4 steps:
+
+1. download and install the javascript code
+#. integrate it with your templates
+#. add the required styles
+#. optionally add spinner components to manually added buttons
+
+To add the submit feedback to template:
+
+1. Download the ``submit_feedback.js`` file from a new template
+   (or the repository) and install it in your tracker's templates
+   (usually the ``html`` directory) or static directory. See your
+   tracker's config.ini for settings.
+
+#. ``submit_feedback.js`` takes a parameter to set the label on
+   the button when it is sending the data. There are two ways to
+   load submit_feedback.js and set this parameter. You only need
+   to do one of them.
+
+   The preferred way passes the translation via the
+   ``data-sending_translation`` attribute on the script. The
+   results of gettext are automatically html encoded. The
+   javascript code is able to extract the value from the
+   attribute. To use this add the following after the
+   ``base_javascript`` is loaded in the ``<head>`` of page.html::
+
+     <script tal:attributes="nonce request/client/client_nonce;
+                             data-sending_translation
+                               python:i18n.gettext('Sending...')"
+             src="@@file/submit_feedback.js"
+       </script>
+
+   The method above has a couple of advantages. It allows the
+   script to be cached, making loading faster. It is also thought
+   to be more secure.
+
+   The alternate way includes the expanded script inline in the
+   HTML page. It explicitly replaces the sending token in the
+   file using expandfile. This is done by adding::
+     
+     <script tal:attributes="nonce request/client/client_nonce;"
+          tal:content="structure python:utils.expandfile('submit_feedback.js',
+		    {'sending':
+		     utils.html_quote(i18n.gettext('Sending...'))})">
+     </script>
+
+   to ``page.html`` after the ``base_javascript`` loading
+   directive.  Note that HTML escaping/quoting must not be
+   applied to the expanded file so we use the ``structure``
+   keyword. If the output of ``gettext('Sending...')`` does not
+   produce HTML output, it is safe. However for additional
+   safety, we HTML quote the translation.
+
+   With either method, the JavaScript sets the value of the input
+   button or the innerText of a regular button to the translated
+   value. Neither of these uses should allow the browser to
+   interpret the translation as HTML.
+      
+#. Lastly, add the following css to the style.css file in your
+   tracker:
+
+   .. literalinclude:: ../share/roundup/templates/classic/html/style.css
+      :start-at: /* loader next to submit button in forms
+      :end-before: /* style for lists */
+
+   You can :download:`download the css above as a file
+   <_downloads/submit_feedback.css>` and append it to your
+   style.css. If you are tracking the Roundup distribution,
+   you can add it before the section that defines "styles for
+   lists".
+
+   Also you can change the CSS to move the spinner to the middle of
+   the screen and change the style. For example this css creates a
+   teal rotating ring in the middle of the screen::
+
+       .roundup-loader:has(+ [data-is_submitting]) {
+          display: grid;
+          inset: 0;
+          width: 180px;
+          position: fixed;
+          margin: auto;
+          z-index: 10;
+          }
+       .roundup-loader {
+          width: 50px;
+          padding: 8px;
+          aspect-ratio: 1;
+          border-radius: 50%;
+          background: #25b09b;
+          --_m: 
+            conic-gradient(#0000 10%,#000),
+            linear-gradient(#000 0 0) content-box;
+          -webkit-mask: var(--_m);
+                  mask: var(--_m);
+          -webkit-mask-composite: source-out;
+                  mask-composite: subtract;
+          animation: l3 var(--loader_cycle_speed) infinite linear;
+          }
+       @keyframes l3 {to{transform: rotate(1turn)}}
+
+If you use the directions above with an earlier version of
+Roundup, the button will disable and the text will change. You
+will not see a loading spinner.
+
+The spinner element is added by the 1.7 updates to the templating
+``context/submit`` method. However you can add the tag for a
+spinner manually. Even if you are running version 2.7, you may
+need to add a spinner to a manually added submit button.
+
+In either case, you should add:
+
+      <span class="roundup-loader"></span>
+
+just before the ``context/submit`` element or any submit
+button. For example::
+
+      <span class="roundup-loader"></span>
+      <span tal:replace="structure context/submit">submit button</span>
+
+If you created your own form using a button element you should
+add the roundup-loader span the same way there::
+
+      <span class="roundup-loader"></span>
+      <button>my submit button</button>
+
+This span will contain the loading spinner. Note the loader span
+**must** be placed before the button. Not inside or after the
+button.
+
+If you want you can customise the ``Sending...`` string on a per
+button basis. Using the second example above::
+
+      <span class="roundup-loader"></span>
+      <button data-sending_translation="I am sending">my submit button</button>
+
+adding a ``data-sending_translation`` attribute to the button
+will use the value of the attribute when the button is clicked.
+This is useful if you have multiple buttons that cause the form
+to be submitted to different locations or that trigger different
+back end actions (e.g. disable notification emails).
+
+This is a first step toward the goal of removing all ``onSubmit``
+and other ``on*`` HTML attributes from Roundup templates. They
+are the old way to run JavaScript on events. They also make
+securing a Roundup instance using a `Content Security Policy
+<admin_guide.html#adding-a-web-content-security-policy-csp>`_
+difficult.
+
 Changing reserved properties in the REST interface causes an error (info)
 -------------------------------------------------------------------------
 
