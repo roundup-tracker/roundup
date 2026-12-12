@@ -545,9 +545,7 @@ To add the submit feedback to template:
 #. Lastly, add the following css to the style.css file in your
    tracker:
 
-   .. literalinclude:: ../share/roundup/templates/classic/html/style.css
-      :start-at: /* loader next to submit button in forms
-      :end-before: /* style for lists */
+   .. literalinclude:: _downloads/submit_feedback.css
 
    You can :download:`download the css above as a file
    <_downloads/submit_feedback.css>` and append it to your
