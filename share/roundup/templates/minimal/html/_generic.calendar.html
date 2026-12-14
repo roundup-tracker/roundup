@@ -13,7 +13,14 @@
           field = '${request/form/property/value}';" >
   </script>
  </head>
- <body class="body"
-       tal:content="structure python:utils.html_calendar (request)">
- </body>
+ <tal:block tal:define="referer_ok python:'HTTP_REFERER' in request.env and
+ 	                request.env['HTTP_REFERER'].startswith(request.base)">
+   <body tal:condition="not:referer_ok">
+   Invalid request.
+   </body>
+   <body class="body"
+       tal:condition="referer_ok"
+       tal:content="structure python:utils.html_calendar(request)">
+   </body>
+ </tal:block>
 </html>
