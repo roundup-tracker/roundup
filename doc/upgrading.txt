@@ -115,6 +115,52 @@ your database.
 Migrating from 2.6.0 to 2.7.0
 =============================
 
+.. comment: _CVE-2026-rest_cspL:
+
+Downloads via REST binary_content allow script execution - fixed (required)
+---------------------------------------------------------------------------
+
+If you have installed Roundup 2.7.0, you do not need to do anything.
+This issue is fixed in 2.7.0. This section is for those running
+Roundup version 2.5.0 or 2.6.0.
+
+Remediating script execution from REST binary_content url
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Add the following to the file ``interfaces.py`` in your tracker's home
+directory. Create the file if it doesn't exist.
+
+In that file add the following::
+
+  from roundup.rest import RestfulInstance
+
+  determine_output_format = RestfulInstance.determine_output_format
+
+  def add_csp_to_determine_output_format(self, uri):
+    r_tuple = determine_output_format(self, uri)
+
+    if self.client.additional_headers.get('X-Content-Type-Options') == 'nosniff':
+
+       self.client.setHeader("Content-Security-Policy", "script-src 'none'")
+    return (*r_tuple,)
+
+  RestfulInstance.determine_output_format = add_csp_to_determine_output_format
+
+Then restart Roundup.
+
+This prevents a script inside of an SVG or other file from being
+executed if the REST download link is clicked on in a browser.
+
+Roundup does not include JavaScript that downloads file contents using
+``binary_content``. If you have implemented JavaScript that makes use
+of the ``binary_content`` target in the REST interface, you **must**
+sanitize the content before adding it to the browser's web page
+(DOM). This fix works only when the file is directly loaded by the
+browser. It does not stop execution if the file is injected by a
+script.
+
+.. comment: end of CVE include member
+
 POST method required for search action (required)
 -------------------------------------------------
 

@@ -111,6 +111,17 @@ advisories without actual CVE numbers.
    :local:
    :depth: 2
 
+.. _CVE-2026-rest_cspL:
+
+.. note::
+   Releases of Roundup from 2.5.0 until 2.6.0 do not prevent embedded
+   script execution when files are downloaded by a browser from the
+   REST interface using the ``binary_content`` endpoint.
+
+.. include:: upgrading.txt
+   :start-after: .. comment: _CVE-2026-rest_cspL:
+   :end-before: .. comment:
+
 .. comment: _CVE-2026-csrfL:
 
     .. note::

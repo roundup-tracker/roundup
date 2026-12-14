@@ -2510,6 +2510,8 @@ class RestfulInstance(object):
             # check type of binary_content
             elif part[0] in valid_binary_content_types:
                 self.client.setHeader("X-Content-Type-Options", "nosniff")
+                self.client.setHeader("Content-Security-Policy",
+                                      "script-src 'none'")
                 # try to return most exact MIME type if request
                 # includes wildcard.
                 accept_type = part[0] if part[0].find('*') == -1 \

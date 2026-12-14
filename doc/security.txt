@@ -31,6 +31,12 @@ CVE and Security Announcements
 Due to delays in the Mitre CVE Numbering Authority, a number of these
 announcements do not have CVE numbers assigned.
 
+  * `CVE 2026 pending <CVE-2026-rest_csp_>`_ - :ref:`Downloads via
+    REST binary_content allow embedded script execution
+    <CVE-2026-rest_cspL>`. Fixed in 2.7.0, directions are available
+    for fixing in releases 2.5.0 and 2.6.0. Thanks to  Arpit Jain -
+    arpitjain099 for reporting.
+
   * `CVE-2026 pending <CVE-2026-csrf_>`_ - :ref:`PATCH method bypasses
     CSRF checks <CVE-2026-csrfL>`. Fixed in release 2.6.0, directions
     available for fixing issue in releases 2.0.0 - 2.5.0.
@@ -60,6 +66,8 @@ announcements do not have CVE numbers assigned.
     available for fixing in prior versions. Thanks to Alec Romano
     (4rdr) for reporting.
 
+.. _CVE-2026-rest_csp:
+        https://cve.mitre.org/cgi-bin/cvename.cgi?name=pending
 .. _CVE-2026-csrf:
         https://cve.mitre.org/cgi-bin/cvename.cgi?name=pending
 .. _CVE-2026-history-prop:
