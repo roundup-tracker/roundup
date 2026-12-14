@@ -21,6 +21,12 @@ Fixed:
   _generic.calendar.html component. (Found, reported, solutions tested
   by Neeveshs Monn, ASK Pentest SDN. BHD. nvshmn24@gmail.com;
   Remediation and fix by John Rouillard).
+- CVE: EditCSVAction did not check user's restore permissions before
+  restoring items. Restore perms now checked. Retired state does not
+  affect View permissions by default. To be an information disclosure
+  issue, local View permissions definition would need to refer to
+  retired status. Reported by mamba666uyee at github with AI
+  assistance. Fix John Rouillard)
 - issue2551420 - add radio button support to classhelper.js to handle
   link relations. (John Rouillard)
 - issue2550580 - Missing support for radio buttons in
@@ -99,6 +105,14 @@ Fixed:
   values only.  The last parameter passed to a reactor (usually named
   oldvalues/olddata) should only have keys for properties that have
   changed in the current transaction. (John Rouillard)
+- EditCSVAction allowed database changes in CSV rows until a
+  Permission check failed on a row. Now CSV changes are atomic, all
+  changes are committed or none of them are. (John Rouillard)
+- An Unauthorised exception displays the tracker's front page. If the
+  cause of the exception was a failure in bulk editing, it did not
+  preserve the user's original page, but left the user at the original
+  URL. It now tries to preserve the users original display and if it
+  fails, it then returns the front page. (John Rouillard)
 
 Features:
 

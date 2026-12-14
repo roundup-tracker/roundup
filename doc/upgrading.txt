@@ -215,6 +215,43 @@ method that includes non word characters (alphanumeric plus ``_``)
 
 .. comment: end of CVE include marker
 
+EditCSVAction allows users to restore items (required)
+------------------------------------------------------
+
+This release fixes an issue with EditCSVAction where it allowed any
+user to restore an item. You do not have to change anything if you are
+running release 2.7.0 or newer. This bug was introduced in version
+1.4.11 when the CSV editing interface got the ability to restore
+items.
+
+Note that retired items can be viewed by default if the user has view
+permissions. So by default, this is not an information disclosure
+issue.  However if your permission structure prevents viewing of
+retired items, it becomes an information disclosure issue.
+
+.. comment: _CVE-2026-editcsv_restoreL:
+
+This requires patching the file ``roundup/cgi/actions.py`` in the
+roundup software install directory. This patch fixes the missing
+permissions check for restore. Apply the patch by looking for the
+"elif cl.hasnode...." line in ``roundup/cgi/actions.py`` and add the
+lines below marked with a ``+`` sign. Make sure to remove the ``+``
+sign and fix the indentation of the added lines::
+
+	       elif cl.hasnode(itemid) and cl.is_retired(itemid):
+		   # If a CSV line just mentions an id and the corresponding
+		   # item is retired, then the item is restored.
+  +                if not self.hasPermission('Restore', classname=self.classname,
+  +                                          itemid=itemid):
+  +                    raise exceptions.Unauthorised(self._(
+  +                        'You do not have permission to restore %(class)s'
+  +                    ) % {'class': self.classname})
+		   cl.restore(itemid)
+		   exists = 1
+
+.. comment: end of CVE include marker
+
+
 POST method required for search action (required)
 -------------------------------------------------
 

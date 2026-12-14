@@ -111,6 +111,23 @@ advisories without actual CVE numbers.
    :local:
    :depth: 2
 
+.. _CVE-2026-editcsv_restoreL:
+
+.. note::
+
+   Releases of Roundup from 1.4.11 to 2.6.0 do not check for
+   Restore permissions in EditCSVAction. Release 2.7 fixes this
+   issue. If you are running 2.7.0 you don't have to do anything.
+
+   Since a retired item can still be viewed if the user has view
+   permissions, this is not an information disclosure issue by
+   default. However if your permission structure prevents viewing
+   of retired items, it becomes an information disclosure issue.
+
+.. include:: upgrading.txt
+   :start-after: .. comment: _CVE-2026-editcsv_restoreL:
+   :end-before: .. comment:
+
 .. _CVE-2026-rest_cspL:
 
 .. note::

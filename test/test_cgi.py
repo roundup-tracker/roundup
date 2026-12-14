@@ -10,8 +10,9 @@
 
 import unittest, os, shutil, errno, sys, difflib, re, io
 
-import pytest
 import copy
+import pytest
+from textwrap import dedent
 
 try:
     import hypothesis
@@ -50,7 +51,7 @@ from roundup.anypy.cgi_ import cgi
 from roundup.cgi import client, actions, exceptions
 from roundup.cgi.exceptions import FormError, NotFound, Redirect, NotModified
 from roundup.exceptions import UsageError, Reject
-from roundup.cgi.templating import HTMLItem, HTMLRequest, NoTemplate
+from roundup.cgi.templating import HTMLClass, HTMLItem, HTMLRequest, NoTemplate
 from roundup.cgi.templating import HTMLProperty, _HTMLItem, anti_csrf_nonce
 from roundup.cgi.templating import TemplatingUtils
 from roundup.cgi.form_parser import FormParser
@@ -2595,6 +2596,167 @@ class FormTestCase(FormTestParent, StringFragmentCmpHelper, testCsvExport, unitt
         self.assertTrue(t.cl.is_retired('3'))
 
 
+    def testEditCSVUnauthorizedRetireRestoreTest(self):
+
+        form = dict(rows=dedent('''
+        id,boolean,date,interval,intval,link,messages,multilink,number,pw,string
+        1,true,2019-02-10,2d,4,,,,3.4,pass,foo
+        2,no,2017-02-10,1d,-9,1,,1,-2.4,poof,bar
+        3,no,2017-02-10,1d,-9,2,,1:2,-2.4,ping,bar'''))
+        
+        cl = self._make_client(form, userid='1', classname='test')
+        cl._ok_message = []
+        actions.EditCSVAction(cl).handle()
+        self.assertEqual(cl._ok_message, ['Items edited OK'])
+        t = self.db.test.getnode('1')
+        self.assertEqual(t.string, 'foo')
+        self.assertEqual(t['string'], 'foo')
+        self.assertEqual(t.boolean, True)
+        self.assertEqual(t.link, None)
+        t = self.db.test.getnode('3')
+        self.assertEqual(t.multilink, [ "1", "2" ])
+
+        user_mary = self.db.user.lookup('mary')
+        # allow mary to make edits, but no retire/restore privs.
+        p = self.db.security.addPermission(name='Edit', klass='test')
+        self.db.security.addPermissionToRole('User', p)
+
+
+        # verify mary can edit.
+        form = dict(rows=dedent('''
+        id,boolean,date,interval,intval,link,messages,multilink,number,pw,string
+        1,true,2019-02-10,2d,4,,,,3.4,pass,food
+        2,no,2017-02-10,1d,-9,1,,1,-2.4,poof,bar
+        3,no,2017-02-10,1d,-9,2,,1:2,-2.4,ping,bar'''))
+        
+        cl = self._make_client(form, userid='1', classname='test')
+        cl._ok_message = []
+        actions.EditCSVAction(cl).handle()
+        self.assertEqual(cl._ok_message, ['Items edited OK'])
+        t = self.db.test.getnode('1')
+        self.assertEqual(t.string, 'food')
+        self.assertEqual(t['string'], 'food')
+        self.assertEqual(t.boolean, True)
+        t = self.db.test.getnode('3')
+        self.assertEqual(t.multilink, [ "1", "2" ])
+        
+        # start by retiring item 3 for later restore.
+        self.db.test.retire('3')
+        self.db.commit()
+        
+        # now edit existing row id 2 and restore id 3.
+        form = dict(rows=dedent('''
+        id,boolean,date,interval,intval,link,messages,multilink,number,pw,string
+        1,false,2019-03-10,1d,3,1,,1:2,2.2,pass,bard
+        2,,,,,1,,1,,,bar
+        3'''))
+        cl = self._make_client(form, userid=user_mary, classname='test')
+        with self.assertRaises(exceptions.Unauthorised) as e:
+            actions.EditCSVAction(cl).handle()
+        self.assertEqual(e.exception.args[0],
+                         'You do not have permission to restore test')
+        t = self.db.test.getnode('1')
+        self.assertEqual(t.string, 'food')
+        self.assertEqual(t['string'], 'food')
+        self.assertEqual(t.boolean, True)
+        self.assertEqual(t.multilink, [])
+        self.assertEqual(t.link, None)
+
+        t = self.db.test.getnode('3')
+        self.assertTrue(t.cl.is_retired('3'))
+
+        # try to retire id 2
+        form = dict(rows=dedent('''
+        id,boolean,date,interval,intval,link,messages,multilink,number,pw,string
+        1,false,2019-03-10,1d,3,1,,1:2,2.2,pass,bar
+        '''))
+        cl = self._make_client(form, userid=user_mary, classname='test')
+        with self.assertRaises(exceptions.Unauthorised) as e:
+            actions.EditCSVAction(cl).handle()
+        self.assertEqual(e.exception.args[0],
+                         'You do not have permission to retire test')
+        t = self.db.test.getnode('1')
+        self.assertEqual(t.string, 'food')
+        self.assertEqual(t['string'], 'food')
+        self.assertEqual(t.boolean, True)
+        self.assertEqual(t.multilink, [ ])
+        self.assertEqual(t.link, None)
+
+        t = self.db.test.getnode('2')
+        self.assertFalse(t.cl.is_retired('2'))
+
+    def testEditCSVUserRetireAdminOrAnonymous(self):
+        # assign a dummy address to the anonymous user.
+        # auditors require an address for all users.
+        anon = self.db.user.lookup('anonymous')
+        self.db.user.set(anon, address="none@none.none")
+        self.db.commit()
+        
+        # throwaway form to get user data in csv format.
+        form = dict(rows='''a,b,c,d,e,f,g''')
+        cl = self._make_client(form, userid='1', classname='user')
+        html_class = HTMLClass(cl, cl.classname)
+        csv = html_class.csv()
+
+        form = dict(rows=csv)
+        cl = self._make_client(form, userid='1', classname='user')        
+        actions.EditCSVAction(cl).handle()
+        self.assertEqual(cl._ok_message, ['Items edited OK'])
+        u = self.db.user.getnode('1')
+        self.assertEqual(u.username, 'admin')
+        u = self.db.user.getnode('2')
+        self.assertEqual(u.username, 'anonymous')
+
+        # Generate a new CSV without admin. Editing should raise error.
+        csv_rows = csv.split('\r\n')
+        admin = csv_rows.pop(1)
+        self.assertTrue(admin.startswith('1,'))
+
+        test_csv = "\r\n".join(csv_rows)
+        
+        form = dict(rows=test_csv)
+        cl = self._make_client(form, userid='1', classname='user')
+        with self.assertRaises(ValueError) as e:
+            actions.EditCSVAction(cl).handle()
+        self.assertEqual(e.exception.args[0],
+                         'You may not retire the admin or anonymous user')
+        u = self.db.user.getnode('1')
+        self.assertEqual(u.username, 'admin')
+        self.assertEqual(u.id, '1')
+        self.assertEqual(self.db.user.is_retired('1'), False)
+
+        # a user without perms to retire/restore users
+        user_mary = self.db.user.lookup('mary')
+
+        cl = self._make_client(form, userid=user_mary, classname='user')
+        with self.assertRaises(exceptions.Unauthorised) as e:
+            actions.EditCSVAction(cl).handle()
+        self.assertEqual(e.exception.args[0],
+                         'You do not have permission to edit user')
+        u = self.db.user.getnode('1')
+        self.assertEqual(u.username, 'admin')
+        self.assertEqual(u.id, '1')
+        self.assertEqual(self.db.user.is_retired('1'), False)
+
+        # Generate a new CSV without anonymous. Editing should raise error.
+        csv_rows = csv.split('\r\n')
+        anon = csv_rows.pop(2)
+        print(anon)
+        self.assertTrue(anon.startswith('2,'))
+
+        test_csv = "\r\n".join(csv_rows)
+        
+        form = dict(rows=test_csv)
+        cl = self._make_client(form, userid='1', classname='user')
+        with self.assertRaises(ValueError) as e:
+            actions.EditCSVAction(cl).handle()
+        self.assertEqual(e.exception.args[0],
+                         'You may not retire the admin or anonymous user')
+        u = self.db.user.getnode('2')
+        self.assertEqual(u.username, 'anonymous')
+        self.assertEqual(u.id, '2')
+        self.assertEqual(self.db.user.is_retired('2'), False)
+        
     def testEditCSVTestBadRow(self):
         form = dict(rows='\nid,boolean,date,interval,intval,link,messages,multilink,number,pw,string\n1,2019-02-10,2d,4,,,,3.4,pass,foo')
         cl = self._make_client(form, userid='1', classname='test')
@@ -2633,6 +2795,45 @@ class FormTestCase(FormTestParent, StringFragmentCmpHelper, testCsvExport, unitt
         self.assertEqual(k.name, 'newkey1')
         k = self.db.keyword.getnode('2')
         self.assertEqual(k.name, 'newkey2')
+
+    def testEditCSVRetireRestoreUnauthorized(self):
+        form = dict(rows='id,name\n1,key1\n2,key2')
+        cl = self._make_client(form, userid='1', classname='keyword')
+        cl._ok_message = []
+        actions.EditCSVAction(cl).handle()
+        self.assertEqual(cl._ok_message, ['Items edited OK'])
+        k = self.db.keyword.getnode('1')
+        self.assertEqual(k.name, 'key1')
+        k = self.db.keyword.getnode('2')
+        self.assertEqual(k.name, 'key2')
+
+        # test retire keyword 2
+        form = dict(rows='id,name\n1,newkey1')
+        user_mary = self.db.user.lookup('mary')
+        cl = self._make_client(form, userid=user_mary, classname='keyword')
+        with self.assertRaises(exceptions.Unauthorised) as e:
+            actions.EditCSVAction(cl).handle()
+        self.assertEqual(e.exception.args[0],
+                         'You do not have permission to retire keyword')
+        k = self.db.keyword.getnode('1')
+        self.assertEqual(k.name, 'key1')
+        self.assertEqual(self.db.keyword.is_retired('2'), False)
+
+        # restore keyword 2
+        self.db.keyword.retire('2')
+        self.db.commit()
+        self.assertEqual(self.db.keyword.is_retired('2'), True)
+        form = dict(rows='id,name\n1,newkey1\n2,newkey2')
+        cl = self._make_client(form, userid=user_mary, classname='keyword')
+        with self.assertRaises(exceptions.Unauthorised) as e:
+            actions.EditCSVAction(cl).handle()
+        self.assertEqual(e.exception.args[0],
+                         'You do not have permission to restore keyword')
+        k = self.db.keyword.getnode('1')
+        self.assertEqual(k.name, 'key1')
+        k = self.db.keyword.getnode('2')
+        self.assertEqual(k.name, 'key2')
+        self.assertEqual(self.db.keyword.is_retired('2'), True)
 
     def testRegisterActionDelay(self):
         from roundup.cgi.timestamp import pack_timestamp

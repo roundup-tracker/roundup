@@ -31,10 +31,17 @@ CVE and Security Announcements
 Due to delays in the Mitre CVE Numbering Authority, a number of these
 announcements do not have CVE numbers assigned.
 
+  * `CVE-2026 pending <CVE-2026-editcsv_restore_>`_ -
+    :ref:`EditCSVAction does not check Restore permissions
+    <CVE-2026-editcsv_restoreL>`. Fixed in release 2.7.0. Source patch
+    to fix issue in releases 1.4.11 - 2.6.0 is available. Thanks to
+    mamba666uyee at github with AI assistance for reporting.
+    
   * `CVE-2026 pending <CVE-2026-xss_calendar_>`_ - :ref:`Reflected XSS
     attack in calendar helper <CVE-2026-xss_calendarL>`. Fixed in
     release 2.7.0, directions available for fixing issue in releases
-    0.9 - 2.6.0.
+    0.9 - 2.6.0. Thanks to Neeveshs Monn, ASK Pentest
+    SDN. BHD. nvshmn24@gmail.com for reporting and other assistance.
 
   * `CVE 2026 pending <CVE-2026-rest_csp_>`_ - :ref:`Downloads via
     REST binary_content allow embedded script execution
@@ -74,6 +81,8 @@ announcements do not have CVE numbers assigned.
 .. _CVE-2026-xss_calendar: 
         https://cve.mitre.org/cgi-bin/cvename.cgi?name=pending
 .. _CVE-2026-rest_csp:
+        https://cve.mitre.org/cgi-bin/cvename.cgi?name=pending
+.. _CVE-2026-editcsv_restore:
         https://cve.mitre.org/cgi-bin/cvename.cgi?name=pending
 .. _CVE-2026-csrf:
         https://cve.mitre.org/cgi-bin/cvename.cgi?name=pending
