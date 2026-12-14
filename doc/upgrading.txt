@@ -161,6 +161,60 @@ script.
 
 .. comment: end of CVE include member
 
+
+Reflected cross site reflection attack in calendar helper (required)
+--------------------------------------------------------------------
+
+If you upgraded to Roundup 2.7.0, the URL parameters that could cause
+this problem are now encoded. This blocks the attack. You don’t need
+to do anything else. For extra protection, we suggest updating your
+``_generic.calendar.html`` using the TAL templating language as
+described below.
+
+If your tracker uses the jinja2 templating language it does not
+include a calendar component, so it is not vulnerable.
+
+.. comment: _CVE-2026-xss_calendarL:
+
+Roundup does not create a URL that is vulnerable. However, a URL with
+JavaScript in a query parameter could be placed in a phishing email,
+issue body or somewhere else it might be activated.
+
+To fix this you can wrap the ``html_calendar()`` method called from
+``_generic.calendar.html`` and reject unsafe aerguments. To do this,
+navigate to your tracker's home directory.
+
+Edit the file ``interfaces.py`` (create it if needed) and add::
+
+  ## Make TemplatingUtils.html_calendar safer
+  from roundup.cgi.templating import TemplatingUtils
+  import re
+
+  roundup_html_cal = TemplatingUtils.html_calendar
+  def filter_cal(self, request):
+      """Check for unauthorized values for html_calendar params.
+	 Prevent params from having embedded <script> tags.
+      """
+
+      # allow unicode as custom form names could be in other langauages.
+      valid_value_re = r"^\w+$"
+
+      # the params used by html_calendar
+      for qarg in ('form', '@template', 'property'):
+	  if not re.match(valid_value_re,
+			  self.client.form[qarg].value):
+	      return "<p>calendar: Invalid request</p>"
+      return roundup_html_cal(self, request)
+
+  TemplatingUtils.html_calendar = filter_cal
+
+If somebody tries to submit a parameter to the ``html_calendar``
+method that includes non word characters (alphanumeric plus ``_``)
+``filter_cal`` will return an error and not call the real
+``html_calendar()``.
+
+.. comment: end of CVE include marker
+
 POST method required for search action (required)
 -------------------------------------------------
 

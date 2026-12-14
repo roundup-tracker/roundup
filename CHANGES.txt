@@ -16,6 +16,11 @@ Fixed:
 - CVE: fixed - direct REST binary_content download permits embedded
   code execution. (Found/fixed by Arpit Jain - arpitjain099, fix
   verified commited by John Rouillard)
+- Fix CVE where URL query parameters could cause a cross site
+  scripting attack and run arbitrary JavaScript when using the
+  _generic.calendar.html component. (Found, reported, solutions tested
+  by Neeveshs Monn, ASK Pentest SDN. BHD. nvshmn24@gmail.com;
+  Remediation and fix by John Rouillard).
 - issue2551420 - add radio button support to classhelper.js to handle
   link relations. (John Rouillard)
 - issue2550580 - Missing support for radio buttons in

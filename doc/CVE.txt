@@ -122,6 +122,19 @@ advisories without actual CVE numbers.
    :start-after: .. comment: _CVE-2026-rest_cspL:
    :end-before: .. comment:
 
+.. _CVE-2026-xss_calendarL:
+
+Reflected cross site reflection attack in calendar helper
+---------------------------------------------------------
+
+All TAL based ``_generic.calendar.html`` components are affected by an
+XSS attack that can run arbitrary javascript. No CVE has been issued
+for this yet.
+
+   .. include:: upgrading.txt
+      :start-after: .. comment: _CVE-2026-xss_calendarL:
+      :end-before: .. comment: end of CVE
+
 .. comment: _CVE-2026-csrfL:
 
     .. note::

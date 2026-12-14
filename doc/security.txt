@@ -31,6 +31,11 @@ CVE and Security Announcements
 Due to delays in the Mitre CVE Numbering Authority, a number of these
 announcements do not have CVE numbers assigned.
 
+  * `CVE-2026 pending <CVE-2026-xss_calendar_>`_ - :ref:`Reflected XSS
+    attack in calendar helper <CVE-2026-xss_calendarL>`. Fixed in
+    release 2.7.0, directions available for fixing issue in releases
+    0.9 - 2.6.0.
+
   * `CVE 2026 pending <CVE-2026-rest_csp_>`_ - :ref:`Downloads via
     REST binary_content allow embedded script execution
     <CVE-2026-rest_cspL>`. Fixed in 2.7.0, directions are available
@@ -66,6 +71,8 @@ announcements do not have CVE numbers assigned.
     available for fixing in prior versions. Thanks to Alec Romano
     (4rdr) for reporting.
 
+.. _CVE-2026-xss_calendar: 
+        https://cve.mitre.org/cgi-bin/cvename.cgi?name=pending
 .. _CVE-2026-rest_csp:
         https://cve.mitre.org/cgi-bin/cvename.cgi?name=pending
 .. _CVE-2026-csrf:

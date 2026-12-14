@@ -3862,8 +3862,9 @@ class TemplatingUtils:
 
         res = []
 
+        url_quote = self.url_quote
         base_link = "%s?@template=%s&property=%s&form=%s&date=%s" % \
-                    (request.classname, template, aproperty, form, curr_date)
+                    (request.classname, url_quote(template), url_quote(aproperty), url_quote(form), curr_date)
 
         # navigation
         # month
