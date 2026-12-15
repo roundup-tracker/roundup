@@ -2685,6 +2685,23 @@ class FormTestCase(FormTestParent, StringFragmentCmpHelper, testCsvExport, unitt
         t = self.db.test.getnode('2')
         self.assertFalse(t.cl.is_retired('2'))
 
+    def test_csv(self):
+        '''This should probably be in test templating, but the db is
+           mocked there and doesn't support the operations needed by
+           csv(). So we do it here since there is a real database
+           backing it.
+        '''
+        
+        # dummy form to initialize make_client.
+        form = dict(rows='''a,b,c,d,e,f,g''')
+        cl = self._make_client(form, userid='1', classname='status')
+        html_class = HTMLClass(cl, cl.classname)
+        csv = html_class.csv()
+                
+        expected_csv = 'id,name,order\r\n1,unread,1\r\n2,deferred,2\r\n3,chatting,3\r\n4,need-eg,4\r\n5,in-progress,5\r\n6,testing,6\r\n7,done-cbb,7\r\n8,resolved,8\r\n'
+
+        self.assertEqual(csv, expected_csv)
+
     def testEditCSVUserRetireAdminOrAnonymous(self):
         # assign a dummy address to the anonymous user.
         # auditors require an address for all users.
@@ -2697,7 +2714,6 @@ class FormTestCase(FormTestParent, StringFragmentCmpHelper, testCsvExport, unitt
         cl = self._make_client(form, userid='1', classname='user')
         html_class = HTMLClass(cl, cl.classname)
         csv = html_class.csv()
-
         form = dict(rows=csv)
         cl = self._make_client(form, userid='1', classname='user')        
         actions.EditCSVAction(cl).handle()
