@@ -35,7 +35,8 @@ announcements do not have CVE numbers assigned.
     :ref:`EditCSVAction does not check Restore permissions
     <CVE-2026-editcsv_restoreL>`. Fixed in release 2.7.0. Source patch
     to fix issue in releases 1.4.11 - 2.6.0 is available. Thanks to
-    mamba666uyee at github with AI assistance for reporting.
+    Nuryudi BREAKDOWN (@bakayaroww) at github with AI assistance for
+    reporting.
     
   * `CVE-2026 pending <CVE-2026-xss_calendar_>`_ - :ref:`Reflected XSS
     attack in calendar helper <CVE-2026-xss_calendarL>`. Fixed in

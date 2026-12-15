@@ -25,8 +25,8 @@ Fixed:
   restoring items. Restore perms now checked. Retired state does not
   affect View permissions by default. To be an information disclosure
   issue, local View permissions definition would need to refer to
-  retired status. Reported by mamba666uyee at github with AI
-  assistance. Fix John Rouillard)
+  retired status. Reported by Nuryudi BREAKDOWN (@bakayaroww) at
+  github with AI assistance. Fix John Rouillard)
 - issue2551420 - add radio button support to classhelper.js to handle
   link relations. (John Rouillard)
 - issue2550580 - Missing support for radio buttons in
