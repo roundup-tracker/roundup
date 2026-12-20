@@ -9,9 +9,9 @@
         form  = parent.opener.document.${request/form/form/value};
         field  = '${request/form/property/value}';"></script>
     <script src="@@file/help_controls.js" type="text/javascript"></script>
-<script type="text/javascript"><!--
+<script type="text/javascript">
 var text_field = parent.submit.document.frm_help.text_preview;
-//--></script>
+</script>
   </head>
   <body>
     <pre tal:content="request/env/QUERY_STRING" tal:condition=false />
@@ -74,9 +74,9 @@ var text_field = parent.submit.document.frm_help.text_preview;
      </tal:if>
      
      <pre tal:content=request tal:condition=false />
-     <script type="text/javascript"><!--
+     <script type="text/javascript">
        parent.submit.document.frm_help.cb_listpresent.checked=true;
        reviseList_framed(document.dummyform, text_field)
-     //--></script>
+     </script>
   </body>
 </html>

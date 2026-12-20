@@ -113,6 +113,9 @@ Fixed:
   preserve the user's original page, but left the user at the original
   URL. It now tries to preserve the users original display and if it
   fails, it then returns the front page. (John Rouillard)
+- remove unneeded HTML comment markup in templates protecting
+  javascript in script tags and other empty meaningless html
+  comments. (John Rouillard)
 
 Features:
 

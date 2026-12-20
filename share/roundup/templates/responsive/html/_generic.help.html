@@ -27,11 +27,11 @@
      </table>
 
  </form>
-   <script type="text/javascript"><!--
+   <script type="text/javascript">
 var text_field = document.frm_help.text_preview;
 original_field=form[field].value;
 text_field.value=original_field;
-//--></script>
+</script>
  </tal:block>
  <tal:block tal:condition="python:'property' not in request.form">
  <tal:block tal:define="batch request/batch;
