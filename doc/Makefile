@@ -33,6 +33,7 @@ html_extra/man_pages/%.1.html: ../share/man/man1/%.1
 	sed -i '/<head>/,/<\/head>/s#^<style#<link rel="canonical" href="https://www.roundup-tracker.org/docs/man_pages/$(@F)">\n<style#' $@
         # make page title lower case and add 'manual page'
 	sed -i -e 's/<title>\([A-Z_-]*\)<\/title>/<title>\L\1 manual page<\/title>/' $@
+	sed -i -e 's/<html>/<html lang="en">/' $@
 	@#man2html $< > $@
 
 admin_help.html: ../roundup/admin.py ## generate html version of roundup-admin help (WIP)

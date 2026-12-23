@@ -16,6 +16,22 @@ ideas and everything else that helped!
 
 .. _`Announcement with changelog for current release.`: announcement.html
 
+2.7
+---
+
+2.7.0
+-----
+
+Other contributors:
+
+Arpit Jain - arpitjain099 - Found, reported, suggested fix for issue
+with execution of embedded javascript in SVG downloaded using REST
+binary_content endpoint.
+
+Neeveshs Monn, ASK Pentest SDN. BHD. nvshmn24@gmail.com - Found,
+reported, tested fixes for XSS attack in _generic.calendar.html
+component.
+
 2.6
 ---
 

@@ -204,6 +204,17 @@ class PasswordValueError(ValueError):
     pass
 
 
+class PasswordNotEncrypted(ValueError):
+    """ The password value is not in encrypted form """
+    pass
+
+
+class PasswordPlaceholderValue(ValueError):
+    """ The password value is a placeholder not a valid plaintext
+        password or a packed encrypted value."""
+    pass
+
+
 def pbkdf2_unpack(pbkdf2):
     """ unpack pbkdf2 encrypted password into parts,
         assume it has format "{rounds}${salt}${digest}
@@ -472,8 +483,7 @@ class Password(JournalPassword):
             self.password = m.group(2)
             self.plaintext = None
         else:
-            # currently plaintext - encrypt
-            self.setPassword(encrypted, scheme, config=config)
+            raise PasswordNotEncrypted
         if strict and self.scheme not in self.known_schemes:
             raise PasswordValueError("Unknown encryption scheme: %r" %
                                      (self.scheme,))

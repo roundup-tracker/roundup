@@ -17,3 +17,41 @@ h1 {
 .vspace-three { margin-top: 3em; }
 .vspace-four { margin-top: 4em; }
 .vspace-five { margin-top: 5em; }
+
+/* loader next to submit button in forms
+    basic setup from:
+    https://css-tricks.com/single-element-loaders-the-spinner/
+*/
+.roundup-loader {
+    --loader_cycle_speed: 1s;
+    width: 18px; /* control the size */
+    aspect-ratio: 1;
+    display: none;
+    mask: conic-gradient(from 22deg, #0003, #000);
+    animation: roundup_load var(--loader_cycle_speed) steps(8) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .roundup-loader {--loader_cycle_speed: 8s;}
+}
+
+.roundup-loader:has(+ [data-is_submitting]) {
+    display: inline-grid;
+}
+
+.roundup-loader,
+.roundup-loader:before {
+    --_g: linear-gradient(#17177c 0 0) 50%; /* update the color here */
+    background: 
+	var(--_g)/34% 8%  space no-repeat,
+	var(--_g)/8%  34% no-repeat space;
+}
+
+.roundup-loader:before {
+    content: "";
+    transform: rotate(45deg);
+}
+
+@keyframes roundup_load {
+    to { transform: rotate(1turn); }
+}

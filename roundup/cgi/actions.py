@@ -557,12 +557,24 @@ class EditCSVAction(Action):
 
                 # check permission to create this item
                 if not self.hasPermission('Create', classname=self.classname):
+                    # force rollback since a prior edit may be pending
+                    # make commit of CSV atomic.
+                    self.db.rollback()
                     raise exceptions.Unauthorised(self._(
                         'You do not have permission to create %(class)s'
                     ) % {'class': self.classname})
             elif cl.hasnode(itemid) and cl.is_retired(itemid):
                 # If a CSV line just mentions an id and the corresponding
                 # item is retired, then the item is restored.
+                # If the line has values, props are set to values.
+                if not self.hasPermission('Restore', classname=self.classname,
+                                          itemid=itemid):
+                    # force rollback since a prior edit may be pending
+                    # make commit of CSV atomic.
+                    self.db.rollback()
+                    raise exceptions.Unauthorised(self._(
+                        'You do not have permission to restore %(class)s'
+                    ) % {'class': self.classname})
                 cl.restore(itemid)
                 exists = 1
             else:
@@ -582,6 +594,9 @@ class EditCSVAction(Action):
                 if exists and not self.hasPermission('Edit', itemid=itemid,
                                                      classname=self.classname,
                                                      property=name):
+                    # force rollback since a prior edit may be pending
+                    # make commit of CSV atomic.
+                    self.db.rollback()
                     raise exceptions.Unauthorised(self._(
                         'You do not have permission to edit %(class)s'
                     ) % {'class': self.classname})
@@ -627,9 +642,21 @@ class EditCSVAction(Action):
         # retire the removed entries
         for itemid in cl.list():
             if itemid not in found:
+                # make sure we don't try to retire admin or anonymous
+                if self.classname == 'user' and \
+                   self.db.user.get(itemid, 'username') in ('admin', 'anonymous'):
+                    # force rollback since a prior edit may be pending
+                    # make commit of CSV atomic.
+                    self.db.rollback()
+                    raise ValueError(self._(
+                        'You may not retire the admin or anonymous user'))
+
                 # check permission to retire this item
-                if not self.hasPermission('Retire', itemid=itemid,
-                                          classname=self.classname):
+                if not self.hasPermission('Retire', classname=self.classname,
+                                          itemid=itemid):
+                    # force rollback since a prior edit may be pending
+                    # make commit of CSV atomic.
+                    self.db.rollback()
                     raise exceptions.Unauthorised(self._(
                         'You do not have permission to retire %(class)s'
                     ) % {'class': self.classname})
