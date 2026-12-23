@@ -1679,8 +1679,7 @@ always passes, so setting it less than 1 is not recommended."""),
             "If above 'config' option is set, this option has no effect."),
         (LogDefaultLevelOption, "level", "ERROR",
             "Minimal severity level of messages written to log file.\n"
-            "If above 'config' option is set, this option has no effect.\n"
-            "Allowed values: DEBUG, INFO, WARNING, ERROR, CRITICAL"),
+            "If above 'config' option is set, this option has no effect."),
         (LoggingFormatOption, "format",
             "%(asctime)s %(trace_id)s %(levelname)s %(message)s",
             "Format of the logging messages with all '%' signs\n"
