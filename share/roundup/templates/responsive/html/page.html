@@ -13,6 +13,13 @@
     <link rel="stylesheet" href="@@file/bootstrap-responsive.min.css">
     <link rel="stylesheet" href="@@file/style.css">
     <script tal:replace="structure request/base_javascript"></script>
+    <script tal:attributes="nonce request/client/client_nonce;
+			    data-sending_translation
+			    python:i18n.gettext('Sending...')"
+	    tal:content="structure
+			 python:utils.expandfile('submit_feedback.js',
+			 {'sending': ''})">
+    </script>
     <metal:x define-slot="more-javascript" />
   </head>
   <body tal:attributes="class request/classname"

@@ -98,10 +98,13 @@ sourceforge_home_sync:  ## sync html directory to sourceforge:~/roundup_docs
               web.sourceforge.net:roundup_docs/.
 
 ##@ Setup
-doc_links: docs COPYING.txt ## recreate links to docs not in this tree
+doc_links: docs COPYING.txt _downloads ## recreate links to docs not in this tree
 
 docs:
 	ln -s ../../doc ./docs
+
+_downloads:
+	ln -s ../../doc/_downloads ./_downloads
 
 COPYING.txt:
 	ln -s ../../COPYING.txt COPYING.txt

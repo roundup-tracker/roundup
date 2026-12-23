@@ -85,7 +85,7 @@
         </tr>
        </table>
       </form>
-      <script type="text/javascript"><!-- focus2id('username'); //--></script>
+      <script type="text/javascript">focus2id('username'); </script>
     </div>
     <!-- for search results: query -->
     <div class="list">
@@ -111,11 +111,11 @@
            value=" Apply " onclick="callingform[field].value=text_field.value; parent.close();"
            i18n:attributes="value" />
    </form>
-   <script type="text/javascript"><!--
+   <script type="text/javascript">
 var text_field = document.frm_help.text_preview;
 original_field=form[field].value;
 text_field.value=original_field;
-//--></script>
+</script>
   </div>
 </tal:block>
 </tal:block>

@@ -13,6 +13,20 @@ Roundup 2.4.0 was the last release to support Python 2.
 
 Fixed:
 
+- CVE: fixed - direct REST binary_content download permits embedded
+  code execution. (Found/fixed by Arpit Jain - arpitjain099, fix
+  verified commited by John Rouillard)
+- Fix CVE where URL query parameters could cause a cross site
+  scripting attack and run arbitrary JavaScript when using the
+  _generic.calendar.html component. (Found, reported, solutions tested
+  by Neeveshs Monn, ASK Pentest SDN. BHD. nvshmn24@gmail.com;
+  Remediation and fix by John Rouillard).
+- CVE: EditCSVAction did not check user's restore permissions before
+  restoring items. Restore perms now checked. Retired state does not
+  affect View permissions by default. To be an information disclosure
+  issue, local View permissions definition would need to refer to
+  retired status. Reported by Nuryudi BREAKDOWN (@bakayaroww) at
+  github with AI assistance. Fix John Rouillard)
 - issue2551420 - add radio button support to classhelper.js to handle
   link relations. (John Rouillard)
 - issue2550580 - Missing support for radio buttons in
@@ -91,6 +105,17 @@ Fixed:
   values only.  The last parameter passed to a reactor (usually named
   oldvalues/olddata) should only have keys for properties that have
   changed in the current transaction. (John Rouillard)
+- EditCSVAction allowed database changes in CSV rows until a
+  Permission check failed on a row. Now CSV changes are atomic, all
+  changes are committed or none of them are. (John Rouillard)
+- An Unauthorised exception displays the tracker's front page. If the
+  cause of the exception was a failure in bulk editing, it did not
+  preserve the user's original page, but left the user at the original
+  URL. It now tries to preserve the users original display and if it
+  fails, it then returns the front page. (John Rouillard)
+- remove unneeded HTML comment markup in templates protecting
+  javascript in script tags and other empty meaningless html
+  comments. (John Rouillard)
 
 Features:
 
@@ -128,6 +153,11 @@ Features:
   database files or otks/sessions files and decode the contents
   into readable format. Useful when debugging dbm/redis
   data. (John Rouillard)
+- add feedback when submitting forms; disable submit button to prevent
+  double submit, change button label and activate loading
+  spinner. Work inspired by patch from EkriirkE (Erik Johnson) on
+  GitHub. I didn't use his patch, but it was responsible for the
+  work. (John Rouillard)
 
 2026-07-13 2.6.0
 
@@ -243,9 +273,10 @@ Fixed:
   John Rouillard)
 - Handle ConfigurationErrors in demo.py cleanly. Used to dump a full
   traceback. Now prints error and exits. (John Rouillard)
-- Do not display journal/history fields when user does not have access
-  to the property being changed. (John Rouillard)
-- Fix missing CSRF protection for PATCH method (John Rouillard)
+- CVE-pending - Do not display journal/history fields when user does
+  not have access to the property being changed. (John Rouillard)
+- CVE-pending - Fix missing CSRF protection for PATCH method (John
+  Rouillard)
 
 Features:
 

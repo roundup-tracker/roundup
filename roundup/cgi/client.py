@@ -1033,7 +1033,18 @@ class Client:
         except Unauthorised as message:
             # users may always see the front page
             self.response_code = 403
-            self.renderFrontPage(str(message))
+            try:
+                # try to keep user in same context (e.g. if user
+                # csv edits keyword and makes change that is unauthorized,
+                # send them back to csv editing of keyword).
+                self.add_error_message(str(message))
+                self.write_html(self.renderContext())
+            except Unauthorised:
+                # Rendering context page failed. Return the original
+                # message. Should this redirect to the FrontPage?
+                # Without redirect, user is left on the URL that raised
+                # Unauthorised.
+                self.renderFrontPage(str(message))
         except NotModified:
             # send the 304 response
             self.response_code = 304

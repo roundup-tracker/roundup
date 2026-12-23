@@ -138,6 +138,14 @@ class Password(_Type):
             return password.Password(encrypted=value, scheme=self.scheme,
                                      strict=True,
                                      config=kw['db'].config)
+        except password.PasswordNotEncrypted:
+            if value[0] == '[' and password.Password.is_placeholder(value):
+                raise password.PasswordPlaceholderValue(
+                    "Password is a placeholder. Can not be set")
+
+            return password.Password(plaintext=value, scheme=self.scheme,
+                                     strict=True,
+                                     config=kw['db'].config)
         except password.PasswordValueError as message:
             raise HyperdbValueError(_('property %(property)s: %(errormsg)s') %
                                     {'property': kw['propname'],

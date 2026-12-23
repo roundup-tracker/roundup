@@ -20,8 +20,7 @@ field request/form/property/value">
           field  = '${field}';">
       </script>
       <script src="@@file/help_controls.js"
-     tal:condition=false type="text/javascript"><!--
-      //--></script>
+     tal:condition=false type="text/javascript"></script>
       </tal:block>
   </head>
 <frameset rows="123,*,62">
@@ -33,7 +32,6 @@ field request/form/property/value">
   <frame
   tal:attributes="src string:?@template=help-submit&${qs}"
   name="submit">
-  <!-- -->
 </frameset>
 <noframes>
   <body>
