@@ -44,6 +44,7 @@ locale/*.bak
 locale/*.poedit
 website/www/_tmp/
 website/www/COPYING.txt
+website/www/_downloads
 website/www/docs
 website/www/html/
 .pytest_cache
