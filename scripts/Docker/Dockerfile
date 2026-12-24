@@ -26,8 +26,8 @@ ARG source=local
 # Note this is the index digest for the image, not the manifest digest.
 # The index digest is shared across archetectures (amd64, arm64 etc.)
 # while the manifest digest is unique per platform/arch.
-# This is the SHA for 3.15.3-alpine3.25
-ARG SHA256=f45f653bdb4fe612ace86462b88f185fbcd54d2a000bff80be87fc09e1605732
+# This is the SHA for 3.15.3-alpine3.25 - 2026/12/17
+ARG SHA256=13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
 
 # Python version as a.b Used as path component for 
 # installation directory and COPY from install dir
