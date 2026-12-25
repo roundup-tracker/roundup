@@ -207,6 +207,13 @@ tracker, or possibly because you are using anydbm).
 It's safe to run this even if it's not required, so just get into
 the habit.
 .TP
+\fBmovecontent\fP \fIclassname[,classname]* target\fP
+Move the content of messages and files to another storage. Needs the
+postgresql backend. The target \fBdatabase\fP copies content from the
+db/files directory to the database, \fBfilesystem\fP moves it back, and
+\fBcleanup\fP removes files whose content is in the database. Set the
+option content_classes in section rdbms of config.ini first.
+.TP
 \fBpack\fP \fIperiod | date\fP
 Remove journal entries older than a period of time specified or
 before a certain date.

@@ -1998,6 +1998,36 @@ A simple copy of the tracker home (and files storage area if you've configured
 it to be elsewhere) will then complete the backup.
 
 
+Storing Content in the Database
+-------------------------------
+
+By default the content of messages and files is stored below the
+``db/files`` directory of the tracker. With the postgresql backend it
+can be stored in the database instead. Then a message and its text are
+committed together, *pg_dump* includes everything users have entered,
+and several web servers don't need a shared file system.
+
+Keep in mind that database dumps grow by the size of the files.
+Deciding by class is possible, e.g. only ``msg``.
+
+To move an existing tracker:
+
+1. Make a backup of the database and the tracker home.
+2. Run ``roundup-admin -i <tracker_home> migrate``. An older version of
+   Roundup can't open the database after this.
+3. Set ``content_classes = msg, file`` in section ``rdbms`` of
+   ``config.ini`` and restart the web and email frontends. New content is
+   stored in the database now, existing content is read from the files.
+4. Run ``roundup-admin -i <tracker_home> movecontent msg,file database``.
+   Users can access the tracker meanwhile. If the command is interrupted
+   run it again.
+5. When you are satisfied with the result make another backup and run
+   ``roundup-admin -i <tracker_home> movecontent msg,file cleanup``. It
+   removes the files whose content is in the database.
+
+To go back, remove the classes from ``content_classes``, restart the
+frontends and use the target ``filesystem``.
+
 Software Upgrade
 ----------------
 
@@ -2455,6 +2485,7 @@ The basic usage is:
   install [template [backend [key=val[,key=val]]]]
   list classname [property]
   migrate
+  movecontent classname[,classname]* target
   pack period | date
   perftest [mode] [arguments]*
   pragma setting=value | 'list'

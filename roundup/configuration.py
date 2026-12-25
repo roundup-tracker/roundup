@@ -1626,6 +1626,14 @@ always passes, so setting it less than 1 is not recommended."""),
             "Database isolation level, currently supported for\n"
             "PostgreSQL and mysql. See, e.g.,\n"
             "http://www.postgresql.org/docs/9.1/static/transaction-iso.html"),
+        (Option, "content_classes", "",
+            "Names of the classes (separated by space or comma) whose\n"
+            "content is stored in the database instead of the db/files\n"
+            "directory, for example: msg, file\n"
+            "The option applies to content that is written from now on.\n"
+            "Existing content stays readable where it is. Use\n"
+            "'roundup-admin movecontent' to move it.\n"
+            "This option only applies for the postgresql backend."),
         (BooleanOption, "serverside_cursor", "yes",
             "Set the database cursor for filter queries to serverside\n"
             "cursor, this avoids caching large amounts of data in the\n"

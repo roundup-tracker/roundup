@@ -30,6 +30,7 @@ from psycopg2.extensions import TransactionRollbackError          # noqa: F401 E
 from roundup import hyperdb                   # noqa: E402
 from roundup.backends import rdbms_common     # noqa: E402
 from roundup.backends import sessions_rdbms   # noqa: E402
+from roundup.backends.blobdb import DatabaseContentStorage  # noqa: E402
 
 isolation_levels = {
     'read uncommitted': ISOLATION_LEVEL_READ_COMMITTED,
@@ -281,7 +282,7 @@ class Sessions(sessions_rdbms.Sessions):
                 self.db.rollback()
 
 
-class Database(rdbms_common.Database):
+class Database(DatabaseContentStorage, rdbms_common.Database):
     """Postgres DB backend implementation
 
     attributes:
@@ -300,6 +301,9 @@ class Database(rdbms_common.Database):
     arg = '%s'
 
     dbtype = "postgres"
+
+    # version 9 adds the __content table, which only exists for postgres
+    current_db_version = 9
 
     import_savepoint_count = 0
 
@@ -375,6 +379,7 @@ class Database(rdbms_common.Database):
             # the necessary tables (in a parallel connection!)
             self.commit()
             self._add_fts_table()
+            self.create_content_table()
             self.commit()
 
     def checkpoint_data(self, savepoint="importing"):
@@ -507,6 +512,10 @@ class Database(rdbms_common.Database):
         self.sql(sql)
         sql = 'alter table otks alter column otk_time type float'
         self.sql(sql)
+
+    def fix_version_8_tables(self):
+        # Add table for the content of FileClass items.
+        self.create_content_table()
 
     def add_new_columns_v2(self):
         # update existing tables to have the new actor column

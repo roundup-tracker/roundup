@@ -413,6 +413,12 @@ class Database(FileStorage, hyperdb.Database, roundupdb.Database):
             self.log_info('upgrade to version 8')
             self.fix_version_7_tables()
 
+        # Only backends that set current_db_version to 9 get here with
+        # something to do. For the others version 8 is current.
+        if version < 9 <= self.current_db_version:
+            self.log_info('upgrade to version 9')
+            self.fix_version_8_tables()
+
         self.database_schema['version'] = self.current_db_version
         self.db_version_updated = True
         return 1
@@ -459,6 +465,11 @@ class Database(FileStorage, hyperdb.Database, roundupdb.Database):
         # Default (used by sqlite): NOOP
         # Each backend mysql, postgres overrides this
         # You would think ALTER commands would be the same but nooo.
+        pass
+
+    def fix_version_8_tables(self):
+        # Default (used by sqlite, mysql): NOOP
+        # postgres overrides this to add the table for file content.
         pass
 
     def _convert_journal_tables(self):

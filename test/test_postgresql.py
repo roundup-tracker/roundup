@@ -308,7 +308,19 @@ class postgresqlAdditionalDBTest():
         self.db.issue.create(title="flebble frooz")
         self.db.commit()
 
-        if self.db.database_schema['version'] != 8:
+        if self.db.database_schema['version'] > 8:
+            # make testUpgrades run the downgrade code only.
+            if hasattr(self, "downgrade_only"):
+                # we are being called by an earlier test
+                self.testUpgrade_8_to_9()
+                self.assertEqual(self.db.database_schema['version'], 8)
+            else:
+                # we are being called directly
+                self.downgrade_only = True
+                self.testUpgrade_8_to_9()
+                self.assertEqual(self.db.database_schema['version'], 8)
+                del(self.downgrade_only)
+        elif self.db.database_schema['version'] != 8:
             self.skipTest("This test only runs for database version 8")
 
         # change otk and session db's _time value to their original types
@@ -361,7 +373,34 @@ class postgresqlAdditionalDBTest():
             self.assertAlmostEqual(self.db.cursor.fetchone()[0],
                                       test_double, -1)
 
-        self.assertEqual(self.db.database_schema['version'], 8)
+        self.assertEqual(self.db.database_schema['version'],
+                         self.db.current_db_version)
+
+    def testUpgrade_8_to_9(self):
+        """ add table __content """
+        # load the database
+        nodeid = self.db.msg.create(content="flebble frooz")
+        self.db.commit()
+
+        if self.db.database_schema['version'] != 9:
+            self.skipTest("This test only runs for database version 9")
+
+        self.db.sql("drop table __content")
+        self.db.database_schema['version'] = 8
+        self.db.commit()
+
+        if hasattr(self, "downgrade_only"):
+            return
+
+        # test upgrade path
+        self.db.post_init()
+
+        self.assertEqual(self.db.db_version_updated, True)
+        self.assertEqual(self.db.database_schema['version'],
+                         self.db.current_db_version)
+        self.db.sql("select count(*) from __content")
+        self.assertEqual(self.db.cursor.fetchone()[0], 0)
+        self.assertEqual(self.db.msg.get(nodeid, 'content'), "flebble frooz")
 
 @skip_postgresql
 class postgresqlDBTest(postgresqlOpener, DBTest,

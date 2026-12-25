@@ -1618,6 +1618,72 @@ Erase it? Y/N: """) % locals())
                   self.db.database_schema['version'])
         return 0
 
+    def do_movecontent(self, args):
+        ''"""Usage: movecontent classname[,classname]* target
+        Move the content of messages and files to another storage.
+
+        The target is one of:
+
+          database    copy content from the db/files directory to
+                      the database. The files are not removed.
+          filesystem  write content back to the db/files directory
+                      and remove it from the database.
+          cleanup     remove files whose content is in the database.
+                      Make a backup first, this can't be undone.
+
+        Set the option content_classes in section rdbms of config.ini
+        before you move content. It determines where new content is
+        stored. Each item is verified and committed separately. The
+        command can be interrupted and started again, and users can
+        access the tracker while it is running.
+
+        This command needs the postgresql backend.
+        """
+        if len(args) != 2:
+            raise UsageError(_('Wrong number of arguments supplied'))
+        methods = {'database': 'move_content_to_database',
+                   'filesystem': 'move_content_to_filesystem',
+                   'cleanup': 'remove_migrated_file'}
+        target = args[1]
+        if target not in methods:
+            raise UsageError(_('unknown target "%s"') % target)
+        if not hasattr(self.db, methods[target]):
+            raise UsageError(_('This command needs the postgresql backend.'))
+        if self.db_uncommitted:
+            raise UsageError(_('Commit or roll back your changes first.'))
+        move = getattr(self.db, methods[target])
+
+        classes = [self.get_class(name) for name in args[0].split(',')]
+        for cl in classes:
+            if not isinstance(cl, hyperdb.FileClass):
+                raise UsageError(_('"%s" has no content to move') %
+                                 cl.classname)
+            configured = cl.classname in self.db.content_classes()
+            if configured != (target != 'filesystem'):
+                raise UsageError(_(
+                    'Change content_classes in config.ini first, it does '
+                    'not match target "%(target)s" for class "%(name)s"') % {
+                        'target': target, 'name': cl.classname})
+
+        failed = 0
+        for cl in classes:
+            moved = 0
+            for nodeid in sorted(cl.getnodeids(), key=int):
+                try:
+                    if move(cl.classname, nodeid):
+                        moved += 1
+                except IOError as e:
+                    self.db.rollback()
+                    failed += 1
+                    print(_('%(name)s%(id)s: %(error)s') % {
+                        'name': cl.classname, 'id': nodeid, 'error': e})
+            print(_('%(name)s: %(count)s items processed') % {
+                'name': cl.classname, 'count': moved})
+        if failed:
+            print(_('%s items failed') % failed)
+            return 1
+        return 0
+
     def do_pack(self, args):
         ''"""Usage: pack period | date
         Remove journal entries older than the date/period.

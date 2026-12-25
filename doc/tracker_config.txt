@@ -806,6 +806,16 @@
   # Default: read committed
   isolation_level = read committed
 
+  # Names of the classes (separated by space or comma) whose
+  # content is stored in the database instead of the db/files
+  # directory, for example: msg, file
+  # The option applies to content that is written from now on.
+  # Existing content stays readable where it is. Use
+  # 'roundup-admin movecontent' to move it.
+  # This option only applies for the postgresql backend.
+  # Default:
+  content_classes =
+
   # Set the database cursor for filter queries to serverside
   # cursor, this avoids caching large amounts of data in the
   # client. This option only applies for the postgresql backend.

@@ -1,0 +1,32 @@
+# Image with Roundup and a tracker: html templates, detectors,
+# extensions and schema are part of the image. Only data (db) and
+# config.ini, which has credentials, stay outside.
+#
+# Build in a directory that has the tracker home in the sub-directory
+# "tracker" using:
+#
+#    docker build -t my-tracker:1 -f .../Dockerfile.tracker .
+#
+# config.ini and db must not be in the image. They are excluded by
+# Dockerfile.tracker.dockerignore, keep it next to this file.
+#
+# See docker-compose.tracker.yml for running it.
+ARG BASE=roundup-content:2.6.0
+FROM ${BASE}
+
+# Don't use /usr/src/app/tracker. The base image declares it as a volume,
+# so an old copy of the templates could hide the ones in a new image.
+USER root
+COPY tracker /opt/tracker
+RUN set -e; cd /opt/tracker; \
+    for name in config.ini db; do \
+        if [ -e "$name" ]; then \
+            echo "$name must not be part of the image"; exit 1; \
+        fi; \
+    done; \
+    test -f schema.py; test -d html; \
+    mkdir db; chown roundup:roundup db; \
+    chmod -R a+rX .
+USER roundup
+
+CMD [ "issues=/opt/tracker" ]

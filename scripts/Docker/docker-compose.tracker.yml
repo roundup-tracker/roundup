@@ -1,0 +1,51 @@
+# Run an image built with Dockerfile.tracker with PostgreSQL.
+#
+# Needed next to this file:
+#   config.ini       of the tracker, with these settings in section rdbms:
+#                       host = db
+#                       password = file:///run/secrets/db_password
+#   db_password.txt  password of the database user, a single line
+#   data/            the db directory of the tracker, owned by uid 1000
+#
+# Both files must be readable by uid 1000.
+#
+# Run roundup-admin using:
+#    docker compose -f docker-compose.tracker.yml run --rm app \
+#        admin -i /opt/tracker ...
+services:
+  db:
+    image: postgres:${POSTGRES_VERSION:-16}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: roundup
+      POSTGRES_DB: roundup
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U roundup -d roundup
+      interval: 5s
+      retries: 20
+
+  app:
+    image: ${TRACKER_IMAGE:-my-tracker:1}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${TRACKER_PORT:-127.0.0.1:9017}:8080"
+    secrets:
+      - db_password
+    volumes:
+      - ./config.ini:/opt/tracker/config.ini:ro
+      - ./data:/opt/tracker/db
+
+secrets:
+  db_password:
+    file: ./db_password.txt
+
+volumes:
+  pgdata:

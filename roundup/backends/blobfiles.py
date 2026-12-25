@@ -22,6 +22,7 @@ Files are stored into a directory hierarchy.
 __docformat__ = 'restructuredtext'
 
 import os
+import shutil
 
 
 def files_in_dir(directory):
@@ -343,6 +344,23 @@ class FileStorage(object):
 
         with open(filename, 'rb') as f:
             return f.read()
+
+    def content_info(self, classname, nodeid):
+        """Return (size, version) if the content is stored in the
+           database rather than in a file. This class only uses files.
+        """
+        return None
+
+    def export_content(self, classname, nodeid, dest):
+        """Copy the content of the item to the file dest."""
+        shutil.copyfile(self.filename(classname, nodeid), dest)
+
+    def import_content(self, classname, nodeid, source):
+        """Use a copy of the file source as the content of the item."""
+        dest = self.filename(classname, nodeid, create=1)
+        if not os.path.exists(os.path.dirname(dest)):
+            os.makedirs(os.path.dirname(dest))
+        shutil.copyfile(source, dest)
 
     def numfiles(self):
         """Get number of files in storage, even across subdirectories.

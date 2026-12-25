@@ -27,7 +27,6 @@ import copy
 import logging
 import os
 import re
-import shutil
 import sys
 import traceback
 import weakref
@@ -2185,11 +2184,9 @@ class FileClass:
     def export_files(self, dirname, nodeid):
         """ Export the "content" property as a file, not csv column
         """
-        source = self.db.filename(self.classname, nodeid)
-
         dest = self.exportFilename(dirname, nodeid)
         ensureParentsExist(dest)
-        shutil.copyfile(source, dest)
+        self.db.export_content(self.classname, nodeid, dest)
 
     def get(self, nodeid, propname, default=_marker, cache=1, allow_abort=True):
         """ Trap the content propname and get it from the file
@@ -2234,10 +2231,7 @@ class FileClass:
         """ Import the "content" property as a file
         """
         source = self.exportFilename(dirname, nodeid)
-
-        dest = self.db.filename(self.classname, nodeid, create=1)
-        ensureParentsExist(dest)
-        shutil.copyfile(source, dest)
+        self.db.import_content(self.classname, nodeid, source)
 
         mime_type = None
         props = self.getprops()

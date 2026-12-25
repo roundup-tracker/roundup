@@ -787,6 +787,10 @@ the files. The content is stored in the ``files`` sub-directory of the
 ``'db'`` directory in your tracker. FileClasses also have a "type"
 attribute to store the file's MIME type.
 
+When using the postgresql backend the content can be stored in the
+database instead. See `Storing Content in the Database
+<admin_guide.html#storing-content-in-the-database>`_.
+
 Roundup, by default, considers the contents of the file
 immutable. This assists in maintaining an accurate record of
 correspondence. The distributed tracker templates do not enforce

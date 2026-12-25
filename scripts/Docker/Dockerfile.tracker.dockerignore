@@ -1,0 +1,5 @@
+tracker/config.ini*
+tracker/db
+**/__pycache__
+**/*.pyc
+**/*~

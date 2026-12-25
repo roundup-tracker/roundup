@@ -1,0 +1,26 @@
+# Roundup 2.6.0 with support for storing the content of messages and
+# files in a PostgreSQL database. See "Storing Content in the Database"
+# in doc/admin_guide.txt.
+#
+# Uses the published image and only replaces the Roundup modules.
+# Build in the root directory of the source tree using:
+#
+#    docker build -t roundup-content:2.6.0 \
+#           -f scripts/Docker/Dockerfile.content .
+#
+# Set BASE to build on top of your own image of Roundup 2.6.0.
+ARG BASE=rounduptracker/roundup:2.6.0
+FROM ${BASE}
+
+USER root
+COPY roundup /tmp/roundup
+RUN set -e; \
+    version=$(python -c 'import roundup; print(roundup.__version__)'); \
+    if [ "$version" != "2.6.0" ]; then \
+        echo "base image has Roundup $version, 2.6.0 is required"; exit 1; \
+    fi; \
+    target=$(python -c 'import os, roundup; print(os.path.dirname(roundup.__file__))'); \
+    cp -r /tmp/roundup/. "$target/"; \
+    rm -r /tmp/roundup; \
+    python -m compileall -q "$target"
+USER roundup

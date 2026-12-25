@@ -2236,6 +2236,11 @@ class Client:
         content = None
         filename = None
         if isinstance(klass, hyperdb.FileClass):
+            content_info = self.db.content_info(classname, nodeid)
+            if content_info:
+                self._serve_db_content(classname, nodeid, mime_type,
+                                       *content_info)
+                return
             try:
                 filename = self.db.filename(classname, nodeid)
             except AttributeError:
@@ -2251,6 +2256,58 @@ class Client:
         lmt = klass.get(nodeid, 'activity').timestamp()
 
         self._serve_file(lmt, None, mime_type, content, filename)
+
+    # Content in the database up to this size is sent in one piece and
+    # can be compressed. Larger content is sent chunk by chunk.
+    max_buffered_content = 1024 * 1024
+
+    def _serve_db_content(self, classname, nodeid, mime_type, size, version):
+        """Send the content of a FileClass item stored in the database.
+
+           Supports conditional and range requests like write_file().
+        """
+        lmt = self.db.getclass(classname).get(nodeid, 'activity').timestamp()
+        etag = '"%s%s-%x-%s"' % (classname, nodeid, size, version)
+        self.setHeader("ETag", etag)
+        self.additional_headers['Last-Modified'] = \
+            email.utils.formatdate(lmt, usegmt=True)
+
+        inm = self.request.headers.get('If-None-Match')
+        if inm:
+            # the tag has a suffix if the response was compressed
+            for tag in [t.strip() for t in inm.split(',')]:
+                if tag == etag or tag.startswith(etag[:-1] + '-'):
+                    self.setHeader("ETag", tag)
+                    self.setVary("Accept-Encoding")
+                    raise NotModified
+        elif self.if_not_modified_since(lmt):
+            self.setVary("Accept-Encoding")
+            raise NotModified
+
+        self.additional_headers['Content-Type'] = mime_type
+        self.setHeader("Accept-Ranges", "bytes")
+        offset, length = 0, size
+        content_range = self.handle_range_header(size, etag)
+        if content_range:
+            offset, length = content_range
+        self.setHeader("Content-Length", str(length))
+
+        if (self.response_code ==
+                http_.client.REQUESTED_RANGE_NOT_SATISFIABLE):
+            self.setHeader("Content-Length", "0")
+            self.header()
+            return
+        if self.env['REQUEST_METHOD'] == 'HEAD':
+            self.header()
+            return
+
+        chunks = self.db.iter_content(classname, nodeid, offset, length)
+        if not content_range and size <= self.max_buffered_content:
+            self.write(b''.join(chunks))
+            return
+        self.header()
+        for chunk in chunks:
+            self._socket_op(self.request.wfile.write, chunk)
 
     def serve_static_file(self, file):
         """ Serve up the file named from the templates dir
