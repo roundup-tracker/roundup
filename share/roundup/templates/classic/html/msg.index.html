@@ -2,6 +2,9 @@
 <title metal:fill-slot="head_title" i18n:translate=""
  >List of messages - <span tal:replace="config/TRACKER_NAME"
  i18n:name="tracker"/></title>
+<metal:block fill-slot="more-javascript">
+<link rel="stylesheet" type="text/css" href="@@file/markdown.css">
+</metal:block>
 <span metal:fill-slot="body_title" tal:omit-tag="python:1"
  i18n:translate="">Message listing</span>
 <td class="content" metal:fill-slot="content">
@@ -13,7 +16,8 @@
    <th tal:content="string:Date: ${msg/date}">date</th>
   </tr>
   <tr>
-   <td colspan="2"><pre tal:content="msg/content">content</pre></td>
+   <td colspan="2" class="content"
+       tal:content="structure python:utils.render_message(msg)">content</td>
   </tr>
  </tal:block>
 

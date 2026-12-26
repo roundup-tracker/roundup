@@ -10,6 +10,15 @@
  >New Issue - <span tal:replace="config/TRACKER_NAME" i18n:name="tracker"
 /></tal:block>
 </title>
+<metal:block fill-slot="more-javascript">
+<link rel="stylesheet" type="text/css" href="@@file/markdown.css">
+<tal:block condition="context/is_edit_ok">
+<link rel="stylesheet" type="text/css" href="@@file/easymde.min.css">
+<script defer type="text/javascript" src="@@file/purify.min.js"></script>
+<script defer type="text/javascript" src="@@file/easymde.min.js"></script>
+<script defer type="text/javascript" src="@@file/markdown_editor.js"></script>
+</tal:block>
+</metal:block>
 <tal:block metal:fill-slot="body_title">
  <span tal:condition="python: not (context.id or context.is_edit_ok())"
   tal:omit-tag="python:1" i18n:translate="">New Issue</span>
@@ -103,7 +112,10 @@
  <th i18n:translate="">Change Note</th>
  <td colspan=3>
   <textarea tal:content="request/form/@note/value | default"
-            name="@note" wrap="hard" rows="5" cols="80"></textarea>
+            name="@note" wrap="hard" rows="5" cols="80"
+            data-markdown-type="msg-1@type"
+            tal:attributes="data-markdown-breaks python:
+              config.MARKDOWN_BREAK_ON_NEWLINE and 'yes' or 'no'"></textarea>
  </td>
 </tr>
 
@@ -203,7 +215,7 @@
   </tr>
   <tr>
    <td colspan="4" class="content">
-    <pre tal:content="structure msg/content/hyperlinked">content</pre>
+    <tal:block replace="structure python:utils.render_message(msg)" />
    </td>
   </tr>
  </tal:block>
