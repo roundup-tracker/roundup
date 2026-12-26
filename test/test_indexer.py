@@ -104,6 +104,18 @@ class IndexerTest(anydbmOpener, unittest.TestCase):
         self.assertSeqEqual(self.dex.find(['blah', 'hello']), [])
         self.assertSeqEqual(self.dex.find([]), [])
 
+    def test_mime_types(self):
+        self.dex.add_text(('test', '1', 'foo'), 'a the hello world',
+                          'text/plain')
+        self.dex.add_text(('test', '2', 'foo'), '# hello *markdown*',
+                          'text/markdown')
+        self.dex.add_text(('test', '3', 'foo'), 'hello binary',
+                          'application/octet-stream')
+        self.assertSeqEqual(self.dex.find(['hello']), [('test', '1', 'foo'),
+                                                    ('test', '2', 'foo')])
+        self.assertSeqEqual(self.dex.find(['markdown']),
+                            [('test', '2', 'foo')])
+
     def test_save_load(self):
 
         # only run for anydbm test

@@ -129,7 +129,7 @@ class Indexer(IndexerBase):
     def splitter(self, text, ftype):
         '''Split the contents of a text string into a list of 'words'
         '''
-        if ftype == 'text/plain':
+        if ftype in self.text_mime_types:
             words = self.text_splitter(text)
         else:
             return []

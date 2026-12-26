@@ -14,6 +14,9 @@ def _isLink(propclass):
 
 
 class Indexer:
+    # Content of these types is human readable text and gets indexed.
+    text_mime_types = ('text/plain', 'text/markdown')
+
     def __init__(self, db):
         self.stopwords = set(STOPWORDS)
         for word in db.config[('main', 'indexer_stopwords')]:

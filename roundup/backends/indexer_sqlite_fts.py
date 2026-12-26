@@ -60,7 +60,7 @@ class Indexer(IndexerBase):
 
     def add_text(self, identifier, text, mime_type='text/plain'):
         """ "identifier" is  (classname, itemid, property) """
-        if mime_type != 'text/plain':
+        if mime_type not in self.text_mime_types:
             return
 
         # Ensure all elements of the identifier are strings 'cos the itemid
