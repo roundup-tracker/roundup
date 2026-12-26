@@ -33,22 +33,23 @@ div.markdown h4, div.markdown h5, div.markdown h6 { font-size: 1em; }
   border-collapse: collapse;
 }
 
-.markdown table th, .markdown table td,
+table.messages .markdown table th, table.messages .markdown table td,
 .editor-preview table th, .editor-preview table td {
   padding: 0.25em 0.6em;
   border: 1px solid #ccc;
   background: transparent;
   color: inherit;
+  font-family: sans-serif;
   font-weight: normal;
   vertical-align: top;
 }
 
-.markdown table th, .editor-preview table th {
+table.messages .markdown table th, .editor-preview table th {
   font-weight: bold;
   background: #eee;
 }
 
-.markdown table th:not([align]), .editor-preview table th:not([align]) {
+table.messages .markdown table th:not([style]), .editor-preview table th:not([align]) {
   text-align: left;
 }
 
