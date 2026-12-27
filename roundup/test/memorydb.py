@@ -44,7 +44,8 @@ def create(journaltag, create=True, debug=False, prefix=default_prefix):
         prefix = os.path.join(os.path.dirname(__file__), prefix)
 
     schema = os.path.join(prefix, 'schema.py')
-    hyperdb_vars = hyperdb.__dict__
+    # use a copy, so that hyperdb is unchanged for tests of other backends
+    hyperdb_vars = dict(hyperdb.__dict__)
     hyperdb_vars['Class'] = Class
     hyperdb_vars['FileClass'] = FileClass
     hyperdb_vars['IssueClass'] = IssueClass
