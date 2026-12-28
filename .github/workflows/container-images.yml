@@ -1,0 +1,66 @@
+# Build the container images with storage of content in PostgreSQL and
+# publish them in the container registry of GitHub:
+#
+#   ghcr.io/<owner>/roundup:<tag>          Roundup without a tracker, base
+#                                          for an image with your tracker
+#   ghcr.io/<owner>/roundup:<tag>-classic  with a tracker using the classic
+#                                          template
+name: container-images
+
+on:
+  push:
+    branches: [ content-in-database-2.6.0 ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ref: content-in-database-2.6.0
+            tag: 2.6.0-db
+          # pull request 1, includes the Markdown editor
+          - ref: claude/project-thread-m71gks
+            tag: 2.6.0-md
+    env:
+      TAG: ${{ matrix.tag }}
+      OWNER: ${{ github.repository_owner }}
+      REPOSITORY: ${{ github.repository }}
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+
+      - name: Build images
+        run: |
+          image="ghcr.io/${OWNER,,}/roundup:$TAG"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          label="org.opencontainers.image.source=https://github.com/$REPOSITORY"
+          docker build --label "$label" -t "$image" \
+            -f scripts/Docker/Dockerfile.content .
+          mkdir context
+          cp -r share/roundup/templates/classic context/tracker
+          docker build --label "$label" --build-arg "BASE=$image" \
+            -t "$image-classic" -f scripts/Docker/Dockerfile.tracker context
+
+      - name: Publish images
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$OWNER" --password-stdin
+          docker push "$IMAGE"
+          docker push "$IMAGE-classic"

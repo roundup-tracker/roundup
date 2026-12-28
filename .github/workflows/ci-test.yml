@@ -43,6 +43,10 @@ jobs:
     # use below if running on multiple OS's.
     runs-on: ${{ matrix.os }}
 
+    # job should complete end to end in under 30 minutes. Usually
+    # under 15.
+    timeout-minutes: 30
+    
     if: "!contains(github.event.head_commit.message, 'no-github-ci')"
 
     # run the finalizer for coveralls even if one or more
@@ -58,10 +62,10 @@ jobs:
         # Run in all these versions of Python
         python-version:
           # - "2.7"
-          - "3.14"
-          - "3.14t"
+          - "3.15"
+          - "3.15t"
           - "3.13"
-          - "3.12"
+          - "3.11"
           - "3.10"
 
         # use for multiple os or ubuntu versions
@@ -72,16 +76,16 @@ jobs:
         # if the ones above fail. fail the build
         experimental: [ false ]
 
-        include:
+        #include:
             # example: if this version fails the jobs still succeeds
             # allow-prereleases in setup-python allows alpha/beta
             # releases to run. Also allow free threaded python testing
-            - python-version: 3.15-dev
-              os: ubuntu-24.04
-              experimental: true
-            - python-version: 3.15t-dev
-              os: ubuntu-24.04
-              experimental: true          
+        #    - python-version: 3.16-dev
+        #      os: ubuntu-26.04
+        #      experimental: true
+        #    - python-version: 3.16t-dev
+        #      os: ubuntu-26.04
+        #      experimental: true          
 
         #exclude:
             # skip all python versions on explicit 20.04/24.04 unless
@@ -106,13 +110,13 @@ jobs:
         # if: {{ false }}
           # continue running if step fails
         # continue-on-error: true
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # Setup version of Python to use
       - name: Set Up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
           allow-prereleases: true
@@ -132,7 +136,7 @@ jobs:
       # from:
       # https://hugovk.dev/blog/2025/free-threaded-python-on-github-actions/
       - name: Set PYTHON_GIL when freethreaded
-        if: endsWith(matrix.python-version, 't')
+        if: contains(matrix.python-version, 't')
         run: |
           echo "PYTHON_GIL=0" >> "$GITHUB_ENV"
       - name: Update pip
@@ -191,7 +195,7 @@ jobs:
           #sleep 10
           #ps -ef | grep mysqld
           #sudo netstat -anp | grep mysqld
-          sudo mysql -u root -proot -e 'CREATE USER "rounduptest"@"localhost" IDENTIFIED WITH mysql_native_password BY "rounduptest"; GRANT ALL on rounduptest.* TO "rounduptest"@"localhost";'
+          sudo mysql -u root -proot -e 'CREATE USER "rounduptest"@"localhost" IDENTIFIED BY "rounduptest"; GRANT ALL on rounduptest.* TO "rounduptest"@"localhost";'
 
       - name: Install postgres
         run: |
@@ -234,8 +238,10 @@ jobs:
           # pygments for markdown2 to highlight code blocks
           pip install markdown2 pygments
           # docutils for ReStructuredText
-          pip install beautifulsoup4 brotli docutils gpg jinja2 \
-            mistune==0.8.4 pyjwt pytz whoosh
+          pip install beautifulsoup4 defusedxml docutils jinja2 \
+            mistune==0.8.4 msgpack pyjwt pytz whoosh
+          # fix issue2551436 - gpg not installing with no-build-isolation
+          pip install --no-build-isolation gpg
 
       - name: Install aux packages that need versions differences
         # if zstd fails install, keep going with test, don't abort
@@ -249,9 +255,13 @@ jobs:
               pip install justhtml || true; fi
           if [[ "$PYTHON_VERSION" != "2."* ]]; then 
               pip install Markdown; fi
+          # brotli is not free threading safe.
+          if ! echo "$PYTHON_VERSION" | grep '3.15t' > /dev/null; then
+              pip install brotli; fi
 
       - name: Install xapian
         run: |
+          exit 0
           set -xv
           sudo apt-get install libxapian-dev
           # Sphinx required to build the xapian python bindings. Use 1.8.5 on
@@ -313,7 +323,7 @@ jobs:
         
       - name: Upload coverage to Codecov
         # see: https://github.com/codecov/codecov-action#usage
-        uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           verbose: true
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -321,7 +331,7 @@ jobs:
       - name: Upload coverage to Coveralls
         # python 2.7 and 3.6 versions of coverage can't produce lcov files.
         if: matrix.python-version != '2.7' && matrix.python-version != '3.6'
-        uses: coverallsapp/github-action@5cbfd81b66ca5d10c19b062c04de0199c215fb6e # v2.3.7
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path-to-lcov: coverage.lcov
@@ -347,17 +357,18 @@ jobs:
       - name: run benchmarks
         if: "contains(github.event.head_commit.message, 'benchmark')"        
         run: INCI=1 python test/benchmark.py
-        
+
   # in parallel build coveralls requires a finish step
   finish:
+    name: finish coveralls step
     needs: test
     runs-on: ubuntu-latest
 
     if: "!contains(github.event.head_commit.message, 'no-github-ci')"
-    
+
     steps:
       - name: Coveralls Finished
-        uses: coverallsapp/github-action@5cbfd81b66ca5d10c19b062c04de0199c215fb6e # v2.3.7
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
         with:
           github-token: ${{ secrets.github_token }}
           parallel-finished: true

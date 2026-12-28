@@ -14,7 +14,7 @@
 #        admin -i /opt/tracker ...
 services:
   db:
-    image: postgres:${POSTGRES_VERSION:-16}
+    image: postgres:${POSTGRES_VERSION:-18}
     restart: unless-stopped
     environment:
       POSTGRES_USER: roundup
@@ -23,9 +23,10 @@ services:
     secrets:
       - db_password
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # up to version 17: /var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
     healthcheck:
-      test: pg_isready -U roundup -d roundup
+      test: pg_isready -h localhost -U roundup -d roundup
       interval: 5s
       retries: 20
 
