@@ -77,17 +77,54 @@
 			     '@dispname': i18n.gettext('Show Unassigned'),
 			     })"
 		       i18n:translate="">Show Unassigned</a><br>
-		    <a href="#"
-		       tal:attributes="href python:request.indexargs_url('issue', {
-			     '@sort': '-activity',
-			     '@group': 'priority',
-			     '@filter': 'status',
-			     '@columns': columns_showall,
-			     '@search_text': '',
-			     'status': status_notresolved,
-			     '@dispname': i18n.gettext('Show All'),
-			     })"
-		       i18n:translate="">Show All</a><br>
+<!-- Nosch
+<a href="#"
+tal:attributes="href python:request.indexargs_url('issue', {
+'@sort': '-activity',
+'@group': 'priority',
+'@filter': 'status',
+'@columns': columns_showall,
+'@search_text': '',
+'status': status_notresolved,
+'@dispname': i18n.gettext('Show All'),
+})"
+i18n:translate="">Show All</a><br>
+-->
+<!-- Nosch -->
+    <a href="#"
+       tal:attributes="href python:request.indexargs_url('issue', {
+      '@sort': '-activity',
+      '@group': 'priority',
+      '@filter': 'activity',
+      '@columns': columns,
+      '@search_text': '',
+      'activity': 'from 00:01',
+      '@dispname': i18n.gettext('Today'),
+     })"
+       i18n:translate="">Today</a><br>
+    <a href="#"
+       tal:attributes="href python:request.indexargs_url('issue', {
+      '@sort': '-activity',
+      '@group': 'priority',
+      '@filter': 'activity',
+      '@columns': columns,
+      '@search_text': '',
+      'activity': 'from 00:00 -1d to 00:00',
+      '@dispname': i18n.gettext('Yesterday'),
+     })"
+       i18n:translate="">Yesterday</a><br>
+    <a href="#"
+       tal:attributes="href python:request.indexargs_url('issue', {
+      '@sort': '-activity',
+      '@group': 'priority',
+      '@filter': 'activity',
+      '@columns': columns,
+      '@search_text': '',
+      'activity': 'from 00:00 -7d to 00:00',
+      '@dispname': i18n.gettext('Last 7 days'),
+     })"
+       i18n:translate="">Last 7 days</a><br>
+<!-- Nosch -->
 		    <a href="issue?@template=search" i18n:translate="">Search</a><br>
 		    <input type="submit" class="form-small" value="Show issue:"
 			   i18n:attributes="value"><input class="form-small" size="4"

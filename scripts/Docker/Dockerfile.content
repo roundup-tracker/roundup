@@ -13,6 +13,8 @@ ARG BASE=rounduptracker/roundup:2.6.0
 FROM ${BASE}
 
 USER root
+# Used by the extension markdown_messages.py of the classic template
+RUN pip install --no-cache-dir "markdown2 >= 2.5.6" "nh3 >= 0.3.8" Pygments
 COPY roundup /tmp/roundup
 RUN set -e; \
     version=$(python -c 'import roundup; print(roundup.__version__)'); \
