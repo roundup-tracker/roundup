@@ -49,7 +49,7 @@
       tal:attributes="action context/designator">
 
 <!-- Nosch -->
-      <button id="copyreference" type="button"
+      <button id="copyreference" type="button" hidden
               tal:condition="context/is_edit_ok"> Copy Reference
       </button>
 
@@ -58,13 +58,11 @@
          "use strict";
 
          let crb = document.querySelector("#copyreference");
-         if ( ! crb ) return
+         // browsers offer the clipboard only with https or on localhost
+         if ( ! crb || ! navigator.clipboard ) return
+         crb.hidden = false
          crb.addEventListener("click", async (e) => {
              e.preventDefault()
-             if ( ! navigator.clipboard ) {
-                 alert("Clipboard is not available")
-                 return
-             }
 
              let issueDesignator = new URL(document.URL)
                  .pathname
