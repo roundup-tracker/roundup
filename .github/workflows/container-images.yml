@@ -28,10 +28,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - ref: content-in-database-2.6.0
+          # content in the database only: last commit without the Markdown
+          # editor, stays the same when the editor is merged
+          - ref: d8c7412e66ecb699a4bb68dba1f42748cb7031a7
             tag: 2.6.0-db
-          # pull request 1, includes the Markdown editor
-          - ref: claude/project-thread-m71gks
+          # with the Markdown editor
+          - ref: content-in-database-2.6.0
             tag: 2.6.0-md
     env:
       TAG: ${{ matrix.tag }}
@@ -44,6 +46,17 @@ jobs:
         with:
           ref: ${{ matrix.ref }}
           persist-credentials: false
+
+      # The ref of a pull request exists even if its branch is deleted.
+      - name: Use pull request 1 until the editor is merged
+        if: matrix.tag == '2.6.0-md'
+        run: |
+          editor=share/roundup/templates/classic/extensions/markdown_messages.py
+          if [ ! -f "$editor" ]; then
+              git fetch --depth 1 origin refs/pull/1/head
+              git checkout --detach FETCH_HEAD
+          fi
+          test -f "$editor"
 
       - name: Build images
         run: |
