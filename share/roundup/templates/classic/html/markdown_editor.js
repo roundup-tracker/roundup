@@ -68,11 +68,20 @@
     type.name = checkbox.dataset.markdownType;
     type.value = 'text/markdown';
 
+    // the user can change the size of the editor
+    var resizeObserver = new ResizeObserver(function () {
+      if (editor) {
+        editor.codemirror.refresh();
+      }
+    });
+
     function update() {
       if (checkbox.checked && !editor) {
         editor = createEditor(textarea);
+        resizeObserver.observe(editor.codemirror.getWrapperElement());
         textarea.form.appendChild(type);
       } else if (!checkbox.checked && editor) {
+        resizeObserver.disconnect();
         // keeps the text
         editor.toTextArea();
         editor = null;
