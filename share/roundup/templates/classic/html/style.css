@@ -412,11 +412,11 @@ table.classlist th {
 
 
 /* style for class help display */
-table.classhelp {      /* the table-layout: fixed;        */ 
-  table-layout: fixed; /* compromises quality for speed   */
-  overflow: hidden;
+table.classhelp {
+  width: 100%;
+  border-spacing: 0;
   font-size: .9em;
-  padding-bottom: 3em;
+  margin-bottom: 4em; /* room for the fixed #classhelp-controls */
 }
 
 table.classhelp th {
@@ -426,32 +426,46 @@ table.classhelp th {
   background-color: #efefef;
   border-bottom: 1px solid #afafaf;
   border-top: 1px solid #afafaf;
-  text-transform: uppercase;
+  padding: .2em .6em;
+  text-transform: capitalize;
   vertical-align: middle;
   line-height:1.5em;
 }
 
 table.classhelp td {
-  vertical-align: middle;
-  padding-right: .2em;
   border-bottom: 1px solid #efefef;
+  padding: .3em .6em;
   text-align: left;
   empty-cells: show;
-  white-space: nowrap;
   vertical-align: middle;
+}
+
+/* the column with the checkboxes */
+table.classhelp th:first-child:has(b),
+table.classhelp td:first-child:has(input) {
+  width: 1%;
+  white-space: nowrap;
 }
 
 table.classhelp tr:hover {
   background-color: #eee;
 }
 
+/* highlight the selected entries */
+table.classhelp tr:has(input:checked) {
+  background-color: #e3eaf6;
+}
+
 label.classhelp-label {
   cursor: pointer;
+  display: block;
 }
 
 #classhelp-controls {
   position: fixed;
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: .5em;
   top: auto;
   right: 0;
   bottom: 0;
@@ -461,16 +475,28 @@ label.classhelp-label {
   background-color: #eee;
 }
 
+#classhelp-controls input {
+  font: inherit;
+  font-size: .9em;
+  padding: .25em .5em;
+}
+
 #classhelp-controls input.apply {
-  width: 7em;
+  min-width: 7em;
   font-weight: bold;
-  margin-right: 2em;
-  margin-left: 2em;
+  background-color: #c1cee6;
+}
+
+/* the text field takes the space that the buttons leave */
+#classhelp-controls > div {
+  flex: 1 1 10em;
+  margin: 0 !important; /* overrides the style attribute */
 }
 
 #classhelp-controls input.preview {
-   margin-right: 3em;
-   margin-left: 1em;
+  flex: 1 1 10em;
+  width: 100%;
+  min-width: 0;
 }
 
 /* style for "other" displays */

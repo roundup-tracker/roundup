@@ -1375,12 +1375,21 @@ function enableClassHelper() {
                 console.log(json.error);
                 return;
             }
-            customElements.define(CLASSHELPER_TAG_NAME, ClassHelper);
-            ClassHelper.fetchTranslations()
-            .catch(error => {
-                console.warn("Classhelper failed in translating.")
-                console.error(error);
-            });
+            const register = () => {
+                customElements.define(CLASSHELPER_TAG_NAME, ClassHelper);
+                ClassHelper.fetchTranslations()
+                .catch(error => {
+                    console.warn("Classhelper failed in translating.")
+                    console.error(error);
+                });
+            };
+            // The elements need their link when they are registered. A fast
+            // answer can arrive before the page is parsed completely.
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", register);
+            } else {
+                register();
+            }
         }).catch(err => {
             console.error(err);
         });

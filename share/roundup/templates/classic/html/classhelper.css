@@ -1,40 +1,77 @@
+/* This file is only used inside the popup window, so the plain element
+   selectors do not affect the other pages of the tracker. */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { height: 100%; }
+
+body {
+    font-family: sans-serif, Arial, Helvetica;
+    font-size: 14px;
+    color: #333;
+    background-color: white;
+}
+
+input, select, button {
+    font: inherit;
+    padding: .25em .5em;
+}
+
+button { cursor: pointer; }
+button::first-letter { text-transform: uppercase; }
+
+/* only the list scrolls, search and buttons stay visible */
 .popup-tablediv {
+    flex: 1 1 auto;
+    min-height: 6em;
     overflow: auto;
 }
 
 .popup-table {
     table-layout: auto;
     width: 100%;
-    font-size: .9em;
+    font-size: 1em;
+    border-spacing: 0;
 }
+
+/* keep the column titles in view, so the copy in the footer is not needed */
+.popup-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.popup-table tfoot { display: none; }
 
 table th {
     font-weight: normal;
     text-align: left;
-    padding-left: .3em;
+    padding: .2em .6em;
     color: #444;
     background-color: #efefef;
     border-bottom: 1px solid #afafaf;
     border-top: 1px solid #afafaf;
-    text-transform: uppercase;
+    text-transform: capitalize;
     vertical-align: middle;
     line-height: 1.5em;
 }
 
 table td {
     vertical-align: middle;
-    padding-left: .3em;
-    padding-right: .2em;
+    padding: .3em .6em;
     border-bottom: 1px solid #efefef;
     text-align: left;
     empty-cells: show;
-    white-space: nowrap;
     vertical-align: middle;
 }
 
 table.popup-table tr:hover {
     background-color: #eee;
     cursor: pointer;
+}
+
+/* highlight the selected entries */
+table.popup-table tr:has(input:checked) {
+    background-color: #e3eaf6;
 }
 
 .row-style {
@@ -48,13 +85,19 @@ table.popup-table tr:hover {
 /* Accumulator */
 
 .popup-control {
+    margin: 0;
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-evenly;
+    align-items: center;
     gap: 8px;
     padding: 8px;
     border-top: 2px solid #444;
     background-color: #eee;
+}
+
+.popup-preview {
+    flex: 1 1 10em;
+    min-width: 0;
 }
 
 button {
@@ -79,13 +122,14 @@ button {
 
 .popup-pagination {
     display: flex;
-    justify-content: space-evenly;
-    padding: 8px;
+    justify-content: center;
+    align-items: center;
+    gap: 1em;
+    padding: 6px 8px;
 }
 
 .popup-pagination button {
     min-width: 40px;
-    width: 30%;
     cursor: pointer;
     color: blue;
 }
@@ -96,10 +140,33 @@ button {
     cursor: default;
 }
 
+/* no buttons if everything fits on one page */
+.popup-pagination:not(:has(button:enabled)) button {
+    display: none;
+}
+
 /* Search */
 .popup-search {
-    border-bottom: 2px solid #444;
+    margin: 0;
+    padding: 8px 4px;
+    border-bottom: 1px solid #afafaf;
+    background-color: #f7f7f7;
 }
+
+.search-table {
+    width: 100%;
+    font-size: 1em;
+}
+
+.search-table td {
+    padding: .15em .3em;
+    border-bottom: 0;
+}
+
+/* the fields take the space that the labels leave */
+.search-table td:first-child { width: 1%; }
+
+.search-table .search-input { width: 100%; }
 
 .search-label {
     text-transform: capitalize;
@@ -113,18 +180,19 @@ button {
 }
 
 .reset-button {
-    margin-left: 60px;
+    margin-left: 8px;
 }
 
 .flex-container {
     margin: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     height: 100%;
 }
 
 .separator {
-    flex-grow: 1;
+    display: none;
 }
 
 .search-error input {

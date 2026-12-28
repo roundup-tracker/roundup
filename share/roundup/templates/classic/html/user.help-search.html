@@ -13,7 +13,7 @@
     <script type="text/javascript" src="@@file/help_controls.js"></script>
     <link rel="stylesheet" type="text/css" href="@@file/style.css" />
   </head>
-  <body onload="parent.submit.url='...'"
+  <body class="body" onload="parent.submit.url='...'"
     tal:define="
 qs request/env/QUERY_STRING;
 qs python:'&'.join([a for a in qs.split('&') if not a.startswith('@template=')])"
