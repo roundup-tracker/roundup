@@ -48,10 +48,48 @@
       onSubmit="return submit_once()" enctype="multipart/form-data"
       tal:attributes="action context/designator">
 
+<!-- Nosch -->
+      <button id="copyreference" type="button"
+              tal:condition="context/is_edit_ok"> Copy Reference
+      </button>
+
+      <script tal:attributes="nonce request/client/client_nonce">
+      (function () {
+         "use strict";
+
+         let crb = document.querySelector("#copyreference");
+         if ( ! crb ) return
+         crb.addEventListener("click", async (e) => {
+             e.preventDefault()
+             if ( ! navigator.clipboard ) {
+                 alert("Clipboard is not available")
+                 return
+             }
+
+             let issueDesignator = new URL(document.URL)
+                 .pathname
+                 .split("/")
+                 .pop()
+             issueDesignator = issueDesignator[0].toUpperCase() + issueDesignator.slice(1);
+             let issueTitleText = document.querySelector("input[name=title]").value;
+
+             await navigator.clipboard.writeText(`${issueDesignator}: ${issueTitleText}`)
+
+             let originalCrbInnerText =  crb.innerText
+             crb.innerText = "Reference copied"
+             setTimeout(() => {crb.innerText = originalCrbInnerText}, 2000)
+
+         }
+      );
+      })();
+    </script>
+<!-- Nosch end of code -->
+
 <table class="form">
 <tr>
  <th class="required" i18n:translate="">Title</th>
- <td colspan=3 tal:content="structure python:context.title.field(size=60)">title</td>
+ <!-- Nosch -->
+ <td colspan=3 tal:content="structure python:context.title.field(size=90)">title</td>
 </tr>
 
 <tr>
@@ -110,9 +148,10 @@
 
 <tr tal:condition="context/is_edit_ok">
  <th i18n:translate="">Change Note</th>
+ <!-- Nosch -->
  <td colspan=3>
   <textarea tal:content="request/form/@note/value | default"
-            name="@note" wrap="hard" rows="5" cols="80"
+            name="@note" wrap="hard" rows="12" cols="90"
             id="change_note"></textarea>
   <label class="markdown-toggle" hidden>
    <input type="checkbox" autocomplete="off" data-markdown-for="change_note"
@@ -224,9 +263,14 @@
    </td>
   </tr>
  </tal:block>
+ <!-- Nosch -->
+ <tr><th colspan="4" class="header" i18n:translate="">End of messages</th></tr>
 </table>
 
+<!-- Nosch -->
+<!--
 <tal:block tal:condition="context/id" tal:replace="structure context/history" />
+-->
 
 </div>
 
