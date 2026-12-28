@@ -113,9 +113,14 @@
  <td colspan=3>
   <textarea tal:content="request/form/@note/value | default"
             name="@note" wrap="hard" rows="5" cols="80"
-            data-markdown-type="msg-1@type"
-            tal:attributes="data-markdown-breaks python:
-              config.MARKDOWN_BREAK_ON_NEWLINE and 'yes' or 'no'"></textarea>
+            id="change_note"></textarea>
+  <label class="markdown-toggle" hidden>
+   <input type="checkbox" autocomplete="off" data-markdown-for="change_note"
+          data-markdown-type="msg-1@type"
+          tal:attributes="checked python:
+            request.form.getfirst('msg-1@type') == 'text/markdown'">
+   <tal:x i18n:translate="">Format with Markdown</tal:x>
+  </label>
  </td>
 </tr>
 

@@ -43,14 +43,8 @@ class Msg:
         self.type = Value(type)
 
 
-class Utils:
-    class client:
-        class db:
-            config = {'MARKDOWN_BREAK_ON_NEWLINE': False}
-
-
 def render(*args, view=None, **kwargs):
-    return ext.render_message(Utils(), Msg(*args, **kwargs), view)
+    return ext.render_message(Msg(*args, **kwargs), view)
 
 
 class MarkdownMessagesTest(unittest.TestCase):
@@ -61,6 +55,13 @@ class MarkdownMessagesTest(unittest.TestCase):
         for part in ('<h2>Title</h2>', '<li>a</li>', '<td>1</td>',
                      '<s>old</s>'):
             self.assertIn(part, html)
+
+    def test_line_breaks(self):
+        self.assertRegex(render('one\ntwo'), r'one<br ?/?>\s*two')
+        self.assertRegex(render('one\r\ntwo'), r'one<br ?/?>\s*two')
+        html = render('- a\n- b\n\n| x |\n|---|\n| 1 |\n\n'
+                      '```\nc\nd\n```')
+        self.assertNotIn('<br', html)
 
     def test_plain_is_unchanged(self):
         for type in ('text/plain', None):

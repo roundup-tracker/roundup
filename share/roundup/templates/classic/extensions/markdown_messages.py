@@ -9,6 +9,9 @@ Only messages with the type text/markdown are rendered. All others are
 displayed as plain text in a <pre>, as before. Pass 'markdown' or 'plain'
 as second argument to override the type of the message.
 
+Line breaks are kept, as in comments on GitHub. The option
+break_on_newline in section [markdown] of config.ini is not used.
+
 Requires the Python modules markdown2 and nh3. Without them all messages
 are displayed as plain text. Code is highlighted if Pygments is installed.
 """
@@ -23,8 +26,8 @@ except ImportError:
 
 logger = logging.getLogger('roundup.extension')
 
-_extras = ['cuddled-lists', 'fenced-code-blocks', 'strike', 'tables',
-           'task_list']
+_extras = ['break-on-newline', 'cuddled-lists', 'fenced-code-blocks',
+           'strike', 'tables', 'task_list']
 
 _tags = {
     'a', 'blockquote', 'br', 'code', 'del', 'div', 'em', 'h1', 'h2', 'h3',
@@ -69,12 +72,9 @@ def _hyperlink(html, prop):
     return ''.join(result)
 
 
-def markdown_to_html(text, break_on_newline=False):
+def markdown_to_html(text):
     """Convert markdown to HTML that is safe to include in a page."""
-    extras = list(_extras)
-    if break_on_newline:
-        extras.append('break-on-newline')
-    html = markdown2.markdown(text, safe_mode='escape', extras=extras)
+    html = markdown2.markdown(text, safe_mode='escape', extras=_extras)
     return nh3.clean(html, tags=_tags, attributes=_attributes,
                      url_schemes=_url_schemes,
                      filter_style_properties={'text-align'},
@@ -89,13 +89,11 @@ def message_is_markdown(msg, view=None):
     return msg.type.plain() == 'text/markdown'
 
 
-def render_message(self, msg, view=None):
+def render_message(msg, view=None):
     content = msg.content
     if content.is_view_ok() and message_is_markdown(msg, view):
         try:
-            html = markdown_to_html(
-                content.plain(),
-                self.client.db.config['MARKDOWN_BREAK_ON_NEWLINE'])
+            html = markdown_to_html(content.plain())
             return '<div class="markdown">%s</div>' % _hyperlink(html,
                                                                  content)
         except Exception:
@@ -105,4 +103,4 @@ def render_message(self, msg, view=None):
 
 def init(instance):
     instance.registerUtil('message_is_markdown', message_is_markdown)
-    instance.registerUtilMethod('render_message', render_message)
+    instance.registerUtil('render_message', render_message)

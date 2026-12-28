@@ -1,9 +1,11 @@
-/* Replace textareas that have a data-markdown-type attribute with a
-   markdown editor with preview.
+/* Checkbox to replace a textarea with a markdown editor with preview.
 
-   The value of the attribute is the name of the form field for the type
-   of the message. It is added here and not in the template: without
-   JavaScript the message is entered and stored as plain text.
+   Attributes of the checkbox:
+     data-markdown-for    id of the textarea
+     data-markdown-type   name of the form field for the type of the message
+
+   Messages are plain text unless the checkbox is checked. The label with
+   the checkbox is hidden in the template, as it needs JavaScript.
 */
 (function () {
   'use strict';
@@ -13,13 +15,8 @@
              className: 'markdown-button-' + name };
   }
 
-  function setup(textarea) {
-    var type = document.createElement('input');
-    type.type = 'hidden';
-    type.name = textarea.dataset.markdownType;
-    type.value = 'text/markdown';
-
-    new EasyMDE({
+  function createEditor(textarea) {
+    return new EasyMDE({
       element: textarea,
       // these would be loaded from a CDN
       autoDownloadFontAwesome: false,
@@ -28,7 +25,7 @@
       minHeight: '12em',
       sideBySideFullscreen: false,
       renderingConfig: {
-        singleLineBreaks: textarea.dataset.markdownBreaks === 'yes',
+        singleLineBreaks: true,
         // The note can be set with a link (issue1?@note=...), so the
         // preview must not trust it.
         sanitizerFunction: function (html) {
@@ -61,12 +58,43 @@
           className: 'markdown-button-fullscreen', noDisable: true }
       ]
     });
-    textarea.form.appendChild(type);
+  }
+
+  function setup(checkbox) {
+    var textarea = document.getElementById(checkbox.dataset.markdownFor);
+    var editor = null;
+    var type = document.createElement('input');
+    type.type = 'hidden';
+    type.name = checkbox.dataset.markdownType;
+    type.value = 'text/markdown';
+
+    function update() {
+      if (checkbox.checked && !editor) {
+        editor = createEditor(textarea);
+        textarea.form.appendChild(type);
+      } else if (!checkbox.checked && editor) {
+        // keeps the text
+        editor.toTextArea();
+        editor = null;
+        type.remove();
+      }
+    }
+
+    checkbox.addEventListener('change', function () {
+      update();
+      if (editor) {
+        editor.codemirror.focus();
+      } else {
+        textarea.focus();
+      }
+    });
+    checkbox.closest('label').hidden = false;
+    update();
   }
 
   // the scripts are loaded with defer, the document is complete
   if (window.EasyMDE && window.DOMPurify) {
-    document.querySelectorAll('textarea[data-markdown-type]')
+    document.querySelectorAll('input[data-markdown-for]')
       .forEach(setup);
   }
 })();
