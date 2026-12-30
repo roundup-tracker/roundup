@@ -1517,6 +1517,49 @@ and change it to::
 Users may have to perform a hard reload to cache this change
 on their system.
 
+Choosing Which File Types are Indexed
+=====================================
+
+Full text search finds the content of messages and files only if their
+MIME type (the ``type`` property) is listed in the
+``indexer_mimetypes`` setting in the tracker's config.ini. The default
+is::
+
+  indexer_mimetypes = text/plain, text/markdown
+
+The setting is used by all indexers. It is a comma-separated list. Use
+``*`` as the subtype to match all subtypes. For example, ``text/*``
+matches ``text/plain``, ``text/x-rst`` and ``text/html``. Upper/lower
+case and parameters like ``; charset=utf-8`` are ignored when matching.
+
+Some things to consider:
+
+* The content is indexed as is, it is not converted to plain text. If
+  you index ``text/html``, the names of tags and attributes are indexed
+  as well.
+* Messages and files without a type are treated as ``text/plain``.
+* String properties, like the title of an issue, are not affected by
+  this setting.
+
+After you add a type, run ``roundup-admin -i tracker_home reindex`` to
+index the existing messages and files.
+
+If you remove a type, new content of this type is not
+indexed. However, reindexing removes existing entries only with the
+native indexer of the anydbm backend. For the others, clear the index
+before you reindex:
+
+* xapian: remove the directory ``text-index`` in the tracker's
+  database directory
+* whoosh: remove the directory ``whoosh-index`` in the tracker's
+  database directory
+* native (SQLite, PostgreSQL, MySQL): delete all rows from the tables
+  ``__words`` and ``__textids``
+* native-fts (SQLite, PostgreSQL): delete all rows from the table
+  ``__fts``
+
+Stop the tracker and make a backup before you do this.
+
 Configuring native-fts Full Text Search
 =======================================
 

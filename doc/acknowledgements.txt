@@ -32,6 +32,9 @@ Neeveshs Monn, ASK Pentest SDN. BHD. nvshmn24@gmail.com - Found,
 reported, tested fixes for XSS attack in _generic.calendar.html
 component.
 
+Norbert Schlemmer - Add support for setting mimetypes to include in
+full text indexer.
+
 2.6
 ---
 

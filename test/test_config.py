@@ -384,6 +384,29 @@ class ConfigTest(unittest.TestCase):
        print(v)
        self.assertIn("55", v)
 
+    def testMimeTypeListOption(self):
+        config = configuration.CoreConfig()
+
+        self.assertEqual(config['INDEXER_MIMETYPES'],
+                         ['text/plain', 'text/markdown'])
+        self.assertEqual(
+            config._get_option('INDEXER_MIMETYPES')._value2str(
+                config['INDEXER_MIMETYPES']),
+            'text/plain, text/markdown')
+
+        config['INDEXER_MIMETYPES'] = 'Text/*,application/vnd.api+json,'
+        self.assertEqual(config['INDEXER_MIMETYPES'],
+                         ['text/*', 'application/vnd.api+json'])
+
+        config['INDEXER_MIMETYPES'] = ''
+        self.assertEqual(config['INDEXER_MIMETYPES'], [])
+
+        for bad in ('text', '*', '*/*', 'text/', 'text/x-*', '!text/html',
+                    'text/plain text/html', 'text/plain; charset=utf-8'):
+            with self.assertRaises(configuration.OptionValueError) as cm:
+                config['INDEXER_MIMETYPES'] = bad
+            self.assertIn("Invalid MIME type: '%s'" % bad, str(cm.exception))
+
     def testBooleanOption(self):
 
         config = configuration.CoreConfig()

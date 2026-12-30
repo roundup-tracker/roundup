@@ -79,7 +79,7 @@ class Indexer(IndexerBase):
         '''
         return self.reindex
 
-    def add_text(self, identifier, text, mime_type='text/plain'):
+    def add_text(self, identifier, text, mime_type=None):
         '''Add some text associated with the (classname, nodeid, property)
         identifier.
         '''
@@ -129,7 +129,7 @@ class Indexer(IndexerBase):
     def splitter(self, text, ftype):
         '''Split the contents of a text string into a list of 'words'
         '''
-        if ftype == 'text/plain':
+        if self.is_indexable(ftype):
             words = self.text_splitter(text)
         else:
             return []

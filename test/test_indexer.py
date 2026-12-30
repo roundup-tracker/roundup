@@ -65,6 +65,7 @@ class db:
     config = config()
     config[('main', 'indexer_stopwords')] = []
     config[('main', 'indexer_language')] = "english"
+    config[('main', 'indexer_mimetypes')] = ["text/plain", "text/markdown"]
 
 class IndexerTest(anydbmOpener, unittest.TestCase):
 
@@ -174,6 +175,38 @@ class IndexerTest(anydbmOpener, unittest.TestCase):
         self.assertSeqEqual(self.dex.find(['with','world']),
                                                     [('test', '1', 'bar'),
                                                      ('test', '2', 'bar')])
+
+    def test_mimetypes(self):
+        """Test that only content with a configured type is indexed."""
+        types = ('text/plain', 'text/markdown', 'text/x-rst',
+                 'application/pdf', 'Text/Markdown; charset=utf-8', None)
+
+        def index_all(prop):
+            for number, mime_type in enumerate(types, 1):
+                self.dex.add_text(('test', str(number), prop), 'hello world',
+                                  mime_type)
+
+        def expected(prop, *numbers):
+            return [('test', number, prop) for number in numbers]
+
+        # default setting
+        self.assertEqual(self.dex.mimetypes, ['text/plain', 'text/markdown'])
+        index_all('a')
+        found = expected('a', '1', '2', '5', '6')
+        self.assertSeqEqual(self.dex.find(['hello']), found)
+
+        # wildcard
+        self.dex.mimetypes = ['text/*']
+        index_all('b')
+        found += expected('b', '1', '2', '3', '5', '6')
+        self.assertSeqEqual(self.dex.find(['hello']), sorted(found))
+
+        # text/plain is not special, text without a type is always indexed
+        self.dex.mimetypes = ['application/pdf']
+        index_all('c')
+        found += expected('c', '4', '6')
+        self.assertSeqEqual(self.dex.find(['hello']), sorted(found))
+
     def test_extremewords(self):
         """Testing too short or too long words."""
 

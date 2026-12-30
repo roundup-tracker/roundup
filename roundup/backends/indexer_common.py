@@ -1,3 +1,5 @@
+from fnmatch import fnmatchcase
+
 from roundup import hyperdb
 
 STOPWORDS = [
@@ -24,12 +26,28 @@ class Indexer:
         self.minlength = 2
         self.maxlength = 50
         self.language = db.config[('main', 'indexer_language')]
+        self.mimetypes = db.config[('main', 'indexer_mimetypes')]
         # Some indexers have a query language. If that is the case,
         # we don't parse the user supplied query into a wordlist.
         self.query_language = False
 
     def is_stopword(self, word):
         return word in self.stopwords
+
+    def is_indexable(self, mime_type):
+        """Return True if text of the given MIME type should be indexed.
+
+        mime_type is None for String properties (e.g. an issue title).
+        These have no MIME type and are always indexed. The content
+        of files and messages is indexed if its MIME type matches one
+        of the patterns in the indexer_mimetypes setting. Case and
+        parameters (e.g. "; charset=utf-8") are ignored.
+        """
+        if mime_type is None:
+            return True
+        mime_type = mime_type.split(';')[0].strip().lower()
+        return any(fnmatchcase(mime_type, pattern)
+                   for pattern in self.mimetypes)
 
     def getHits(self, search_terms, klass):
         return self.find(search_terms)

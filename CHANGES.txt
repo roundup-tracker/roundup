@@ -158,6 +158,11 @@ Features:
   spinner. Work inspired by patch from EkriirkE (Erik Johnson) on
   GitHub. I didn't use his patch, but it was responsible for the
   work. (John Rouillard)
+- add indexer_mimetypes setting to config.ini. It lists the MIME types
+  of messages and files that are included in the full text index and
+  supports wildcards like text/*. text/markdown is now indexed by
+  default in addition to text/plain. (Norbert Schlemmer w/ claude
+  assistance, review and fixups by John Rouillard)
 
 2026-07-13 2.6.0
 

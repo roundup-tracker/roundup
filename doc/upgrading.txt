@@ -833,6 +833,35 @@ heard of data loss caused by this.
 Data serialization is also used for session data when stored in dbm or
 redis databases.
 
+Full text search indexes text/markdown, types are configurable (info)
+---------------------------------------------------------------------
+
+Before 2.7.0, only messages and files of type ``text/plain`` were
+included in the full text index. The new setting ``indexer_mimetypes``
+in the ``[main]`` section of the tracker's ``config.ini`` lists the
+types to index. Its default is ``text/plain, text/markdown``.
+
+New ``text/markdown`` messages and files are indexed without any
+changes to your tracker. To find existing ones, run ``roundup-admin -i
+tracker_home reindex``.
+
+To keep the old behavior, set::
+
+  indexer_mimetypes = text/plain
+
+To add the setting to your ``config.ini``, use ``roundup-admin -i
+tracker_home updateconfig newconfig.ini`` and merge the changes. See
+`Choosing Which File Types are Indexed`_ in the administration guide
+for details.
+
+.. _Choosing Which File Types are Indexed:
+   admin_guide.html#choosing-which-file-types-are-indexed
+
+If you have your own indexer or call ``add_text()`` directly, note
+that the default of its ``mime_type`` argument changed from
+``text/plain`` to ``None``. ``None`` is now used for String
+properties, which are always indexed.
+
 .. index:: Upgrading; 2.5.0 to 2.6.0
 
 Migrating from 2.5.0 to 2.6.0

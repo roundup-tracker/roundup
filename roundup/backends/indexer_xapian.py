@@ -68,9 +68,9 @@ class Indexer(IndexerBase):
         '''returns True if the indexes need to be rebuilt'''
         return self.reindex
 
-    def add_text(self, identifier, text, mime_type='text/plain'):
+    def add_text(self, identifier, text, mime_type=None):
         ''' "identifier" is  (classname, itemid, property) '''
-        if mime_type != 'text/plain':
+        if not self.is_indexable(mime_type):
             return
         if not text:
             text = ''

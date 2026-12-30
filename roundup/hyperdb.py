@@ -2415,7 +2415,7 @@ class FileClass:
         newid = self.create_inner(**propvalues)
 
         # figure the mime type
-        mime_type = propvalues.get('type', self.default_mime_type)
+        mime_type = propvalues.get('type') or self.default_mime_type
 
         # optionally index
         # This wasn't done for the anydbm backend (but the 'set' method
@@ -2519,9 +2519,10 @@ class FileClass:
             index_content = self.get(nodeid, 'binary_content')
             if bytes is not str and isinstance(index_content, bytes):
                 index_content = index_content.decode('utf-8', errors='ignore')
-            # indexer will only index text mime type. It will skip
-            # other types. So if mime type of file is correct, we
-            # call add_text on content.
+            # indexer will only index mime types enabled by the
+            # indexer_mimetypes setting. It will skip other types. So
+            # if mime type of file is correct, we call add_text on
+            # content.
             self.db.indexer.add_text((self.classname, nodeid, 'content'),
                                      index_content, mime_type)
 
@@ -2533,7 +2534,8 @@ class FileClass:
         # find all the String properties that have indexme
         for prop, propclass in self.getprops().items():
             if prop == 'content' and propclass.indexme:
-                mime_type = self.get(nodeid, 'type', self.default_mime_type)
+                mime_type = (self.get(nodeid, 'type', None) or
+                             self.default_mime_type)
                 index_content = self.get(nodeid, 'binary_content')
                 if bytes is not str and isinstance(index_content, bytes):
                     index_content = index_content.decode('utf-8',
@@ -2603,7 +2605,8 @@ class FileClass:
                 index_content = content
                 if bytes is not str and isinstance(content, bytes):
                     index_content = content.decode('utf-8', errors='ignore')
-                mime_type = self.get(itemid, 'type', self.default_mime_type)
+                mime_type = (self.get(itemid, 'type', None) or
+                             self.default_mime_type)
                 self.db.indexer.add_text((self.classname, itemid, 'content'),
                                          index_content, mime_type)
             propvalues['content'] = content
