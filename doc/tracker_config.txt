@@ -156,6 +156,16 @@
   # Default: 
   indexer_stopwords = 
 
+  # MIME types of messages and files whose content is added to
+  # the full-text index. Content with any other type can not be
+  # found by a full-text search. Applies to all indexers. If
+  # you change this, run 'roundup-admin reindex' to update the
+  # index for existing messages and files.
+  # Allowed values: comma-separated list of MIME types. Use '*' as
+  # subtype to match all subtypes (e.g. text/*).
+  # Default: text/plain, text/markdown
+  indexer_mimetypes = text/plain, text/markdown
+
   # Defines the file creation mode mask.
   # Default: 0o2
   umask = 0o2

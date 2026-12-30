@@ -1757,6 +1757,30 @@ class DBTest(commonDBTest):
         self.assertEqual(self.db.indexer.search(['hello'], self.db.file_nidx),
             {})
 
+    def testFileClassIndexingMimeTypes(self):
+        def search(word):
+            return sorted(self.db.indexer.search([word], self.db.file))
+
+        f1 = self.db.file.create(content='hello', type='text/markdown')
+        f2 = self.db.file.create(content='hello', type='text/x-rst')
+        # no type: handled like text/plain
+        f3 = self.db.file.create(content='hello')
+        self.db.commit()
+        self.assertEqual(search('hello'), [f1, f3])
+
+        # after changing the setting existing files are found by
+        # reindexing
+        self.db.indexer.mimetypes = ['text/*']
+        for nodeid in (f1, f2, f3):
+            self.db.file.index(nodeid)
+        self.db.commit()
+        self.assertEqual(search('hello'), [f1, f2, f3])
+
+        # changed content without a type
+        self.db.file.set(f3, content='world')
+        self.db.commit()
+        self.assertEqual(search('world'), [f3])
+
     def testForcedReindexing(self):
         self.db.issue.create(title="flebble frooz")
         self.db.commit()

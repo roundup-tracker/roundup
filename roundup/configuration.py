@@ -342,6 +342,33 @@ class WordListOption(Option):
         return value.split(',')
 
 
+class MimeTypeListOption(Option):
+
+    """List of MIME types. The subtype can be the wildcard '*'"""
+
+    class_description = (
+        "Allowed values: comma-separated list of MIME types. Use '*' as\n"
+        "subtype to match all subtypes (e.g. text/*).")
+
+    # names are defined by RFC 6838 section 4.2
+    valid_type_re = re.compile(
+        r"[a-z0-9][a-z0-9!#$&^_.+-]*/(\*|[a-z0-9][a-z0-9!#$&^_.+-]*)")
+
+    def _value2str(self, value):
+        return ', '.join(value)
+
+    def str2value(self, value):
+        mimetypes = [m.strip().lower() for m in value.split(',')
+                     if m.strip()]
+        for mimetype in mimetypes:
+            if not self.valid_type_re.fullmatch(mimetype):
+                raise OptionValueError(
+                    self, value,
+                    "Invalid MIME type: '%s'.\n%s" % (
+                        mimetype, self.class_description))
+        return mimetypes
+
+
 class RunDetectorOption(Option):
 
     """When a detector is run: always, never or for new items only"""
@@ -1200,6 +1227,13 @@ SETTINGS = (
             "stop-words (eg. A,AND,ARE,AS,AT,BE,BUT,BY, ...). This is\n"
             "not used by the postgres native-fts indexer. But is used to\n"
             "filter search terms with the sqlite native-fts indexer."),
+        (MimeTypeListOption, "indexer_mimetypes",
+            "text/plain, text/markdown",
+            "MIME types of messages and files whose content is added to\n"
+            "the full-text index. Content with any other type can not be\n"
+            "found by a full-text search. Applies to all indexers. If\n"
+            "you change this, run 'roundup-admin reindex' to update the\n"
+            "index for existing messages and files."),
         (OctalNumberOption, "umask", "0o002",
             "Defines the file creation mode mask."),
         (IntegerNumberGeqZeroOption, 'csv_field_size', '131072',
