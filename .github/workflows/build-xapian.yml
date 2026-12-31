@@ -82,11 +82,8 @@ jobs:
         run: |
           set -xv
           sudo apt-get install \
-             build-essential \
              doxygen \
-             libxapian-dev \
-             python3-dev \
-             swig
+             libxapian-dev
           python -m pip install sphinx
           XAPIAN_VER=$(dpkg -l libxapian-dev | tail -n 1 | awk '{print $3}' | cut -d '-' -f 1); echo $XAPIAN_VER;
           cd /tmp
