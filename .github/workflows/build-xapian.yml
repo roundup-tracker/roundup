@@ -79,7 +79,13 @@ jobs:
       - name: Install xapian
         run: |
           set -xv
-          sudo apt-get install libxapian-dev swig python3-dev build-essential
+          sudo apt-get install \
+             build-essential \
+             doxygen \
+             libxapian-dev \
+             python3-dev \
+             swig
+
           # Sphinx required to build the xapian python bindings. Use 1.8.5 on
           # older python and newest on newer.
           pip install sphinx
