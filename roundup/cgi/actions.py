@@ -512,6 +512,15 @@ class EditCSVAction(Action):
     permissionType = 'Edit'
 
     def handle(self):
+        try:
+            return self.inner_handle()
+        except (ValueError, exceptions.Unauthorised):
+            # force rollback since a partial change to data may be pending.
+            # make commit of CSV atomic.
+            self.db.rollback()
+            raise
+        
+    def inner_handle(self):
         """Performs an edit of all of a class' items in one go.
 
         The "rows" CGI var defines the CSV-formatted entries for the class. New
@@ -557,9 +566,6 @@ class EditCSVAction(Action):
 
                 # check permission to create this item
                 if not self.hasPermission('Create', classname=self.classname):
-                    # force rollback since a prior edit may be pending
-                    # make commit of CSV atomic.
-                    self.db.rollback()
                     raise exceptions.Unauthorised(self._(
                         'You do not have permission to create %(class)s'
                     ) % {'class': self.classname})
@@ -569,9 +575,6 @@ class EditCSVAction(Action):
                 # If the line has values, props are set to values.
                 if not self.hasPermission('Restore', classname=self.classname,
                                           itemid=itemid):
-                    # force rollback since a prior edit may be pending
-                    # make commit of CSV atomic.
-                    self.db.rollback()
                     raise exceptions.Unauthorised(self._(
                         'You do not have permission to restore %(class)s'
                     ) % {'class': self.classname})
@@ -594,9 +597,6 @@ class EditCSVAction(Action):
                 if exists and not self.hasPermission('Edit', itemid=itemid,
                                                      classname=self.classname,
                                                      property=name):
-                    # force rollback since a prior edit may be pending
-                    # make commit of CSV atomic.
-                    self.db.rollback()
                     raise exceptions.Unauthorised(self._(
                         'You do not have permission to edit %(class)s'
                     ) % {'class': self.classname})
@@ -645,18 +645,12 @@ class EditCSVAction(Action):
                 # make sure we don't try to retire admin or anonymous
                 if self.classname == 'user' and \
                    self.db.user.get(itemid, 'username') in ('admin', 'anonymous'):
-                    # force rollback since a prior edit may be pending
-                    # make commit of CSV atomic.
-                    self.db.rollback()
                     raise ValueError(self._(
                         'You may not retire the admin or anonymous user'))
 
                 # check permission to retire this item
                 if not self.hasPermission('Retire', classname=self.classname,
                                           itemid=itemid):
-                    # force rollback since a prior edit may be pending
-                    # make commit of CSV atomic.
-                    self.db.rollback()
                     raise exceptions.Unauthorised(self._(
                         'You do not have permission to retire %(class)s'
                     ) % {'class': self.classname})
