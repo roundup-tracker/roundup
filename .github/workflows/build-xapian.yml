@@ -81,8 +81,6 @@ jobs:
           set -xv
           PYTHON_BIN=$(which python)
           PYTHON_PREFIX=$(python -c "import sys; print(sys.prefix)")
-          env
-          ls `which python`/../..
           sudo apt-get install \
              build-essential \
              doxygen \
