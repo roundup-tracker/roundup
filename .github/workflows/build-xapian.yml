@@ -81,8 +81,6 @@ jobs:
       - name: Install xapian
         run: |
           set -xv
-          PYTHON_BIN=$(which python)
-          PYTHON_PREFIX=$(python -c "import sys; print(sys.prefix)")
           sudo apt-get install \
              build-essential \
              doxygen \
@@ -98,9 +96,8 @@ jobs:
           tar -Jxvf xapian-core-$XAPIAN_VER.tar.xz
           mv "xapian-core-${XAPIAN_VER}" xapian-core          
           cd xapian-bindings-$XAPIAN_VER/
-          ./configure --prefix="$PYTHON_PREFIX" --with-python3 \
+          ./configure --prefix="$PYTHON_ROOT_DIR" --with-python3 \
             --disable-documentation \
-            --enable-maintainer-mode \
-            PYTHON3="$PYTHON_BIN"
+            --enable-maintainer-mode
           make -j && sudo make install
           python -c 'import xapian'
