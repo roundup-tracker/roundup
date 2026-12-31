@@ -32,7 +32,7 @@ jobs:
       # get colorized pytest output even without a controlling tty
       PYTEST_ADDOPTS: "--color=yes"
       # set version in one place
-      PYTHON_REQUESTED_VERSION: "3.12"
+      PYTHON_REQUESTED_VERSION: "3.15t"
       
     steps:
       # Checkout the latest code from the repo
@@ -85,10 +85,11 @@ jobs:
              doxygen \
              libxapian-dev
           python -m pip install sphinx
+          XAPIAN_URL="https://oligarchy.co.uk/xapian"          
           XAPIAN_VER=$(dpkg-query --show --showformat='${source:Upstream-Version}\n' libxapian-dev); echo $XAPIAN_VER;
           cd /tmp
-          curl -s -O https://oligarchy.co.uk/xapian/$XAPIAN_VER/xapian-bindings-$XAPIAN_VER.tar.xz
-          curl -fLO "https://oligarchy.co.uk/xapian/$XAPIAN_VER/xapian-core-${XAPIAN_VER}.tar.xz"
+          curl -S -O "$XAPIAN_URL/$XAPIAN_VER/xapian-bindings-$XAPIAN_VER.tar.xz"
+          curl -S -O "$XAPIAN_URL/$XAPIAN_VER/xapian-core-${XAPIAN_VER}.tar.xz"
           tar -Jxvf xapian-bindings-$XAPIAN_VER.tar.xz
           tar -Jxvf xapian-core-$XAPIAN_VER.tar.xz
           mv "xapian-core-${XAPIAN_VER}" xapian-core          
