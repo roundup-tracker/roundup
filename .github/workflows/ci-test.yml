@@ -23,7 +23,7 @@ on:
       inputs:
         debug_enabled:
           type: boolean
-          description: 'Run the build with tmate debugging enabled (https://github.com/marketplace/actions/debugging-with-tmate)'
+          description: 'Run the build with upterm debugging enabled (https://github.com/marketplace/actions/debug-with-ssh)'
           required: false
           default: false
 
@@ -149,15 +149,15 @@ jobs:
       - name: Install pytest and other packages needed for running tests
         run: pip install flake8 hypothesis mock pytest pytest-cov pytest-env pytest-subtests requests sphinx-tabs
 
-      # https://github.com/mxschmitt/action-tmate
+      # https://github.com/owenthereal/action-upterm
       # allow remote ssh into the CI container. I need this to debug
-      # some xfail cases 
-      - name: Setup tmate session
-        uses: mxschmitt/action-tmate@35b54afac29c97fb54faba5b513f8fbd1882f113 # v3.24
+      # some xfail cases. Replaces tmate that no longer has public servers.
+      - name: Setup upterm session
+        uses: owenthereal/action-upterm@v2
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.debug_enabled }}
-        timeout-minutes: 10
         with:
           limit-access-to-actor: true
+          wait-timeout-minutes: 5
 
       - name: run flake8 - abort for syntax error, otherwise warn only
         run: |
@@ -222,15 +222,15 @@ jobs:
           pip install mysqlclient
           pip install psycopg2
 
-      # https://github.com/mxschmitt/action-tmate
+      # https://github.com/owenthereal/action-upterm
       # allow remote ssh into the CI container. I need this to debug
-      # some xfail cases 
-      - name: Setup tmate session
-        uses: mxschmitt/action-tmate@35b54afac29c97fb54faba5b513f8fbd1882f113 # v3.24
+      # some xfail cases. Replaces tmate that no longer has public servers.
+      - name: Setup upterm session
+        uses: owenthereal/action-upterm@v2
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.debug_enabled }}
-        timeout-minutes: 10
         with:
           limit-access-to-actor: true
+          wait-timeout-minutes: 5
 
       - name: Install auxiliary packages
         run: |
