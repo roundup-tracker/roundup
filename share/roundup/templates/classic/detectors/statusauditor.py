@@ -52,7 +52,7 @@ def chatty(db, cl, nodeid, newvalues):
     # don't fire if there's no new message (ie. chat)
     if 'messages' not in newvalues:
         return
-    if newvalues['messages'] == cl.get(nodeid, 'messages'):
+    if set(newvalues['messages']).issubset(cl.get(nodeid, 'messages')):
         return
 
     # get the chatting state ID
