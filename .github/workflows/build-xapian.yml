@@ -92,7 +92,10 @@ jobs:
           XAPIAN_VER=$(dpkg -l libxapian-dev | tail -n 1 | awk '{print $3}' | cut -d '-' -f 1); echo $XAPIAN_VER;
           cd /tmp
           curl -s -O https://oligarchy.co.uk/xapian/$XAPIAN_VER/xapian-bindings-$XAPIAN_VER.tar.xz
+          curl -fLO "https://oligarchy.co.uk/xapian/$XAPIAN_VER/xapian-core-${XAPIAN_VER}.tar.xz"
           tar -Jxvf xapian-bindings-$XAPIAN_VER.tar.xz
+          tar -Jxvf xapian-core-$XAPIAN_VER.tar.xz
+          mv "xapian-core-${XAPIAN_VER}" xapian-core          
           cd xapian-bindings-$XAPIAN_VER/
           # edit the configure script.
           # distutils.sysconfig.get_config_vars('SO')  doesn't work for
@@ -113,6 +116,7 @@ jobs:
           fi
           ./configure --prefix=$VIRTUAL_ENV --with-python3 \
             --disable-documentation \
-            --enable-maintainer-mode
-          make && sudo make install
+            --enable-maintainer-mode \
+            PYTHON3="$VIRTUAL_ENV/bin/python"
+          make -j && sudo make install
           python -c 'import xapian'
