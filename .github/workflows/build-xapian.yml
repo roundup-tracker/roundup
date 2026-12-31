@@ -84,10 +84,8 @@ jobs:
              doxygen \
              libxapian-dev \
              python3-dev \
+             python3-sphinx \
              swig
-          # Sphinx required to build the xapian python bindings. Use 1.8.5 on
-          # older python and newest on newer.
-          pip install sphinx
           XAPIAN_VER=$(dpkg -l libxapian-dev | tail -n 1 | awk '{print $3}' | cut -d '-' -f 1); echo $XAPIAN_VER;
           cd /tmp
           curl -s -O https://oligarchy.co.uk/xapian/$XAPIAN_VER/xapian-bindings-$XAPIAN_VER.tar.xz
