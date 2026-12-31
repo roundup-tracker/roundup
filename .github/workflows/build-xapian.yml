@@ -31,8 +31,6 @@ jobs:
     env:
      # get colorized pytest output even without a controlling tty
       PYTEST_ADDOPTS: "--color=yes"
-      #  OS: ${{ matrix.os }}
-      PYTHON_VERSION: 3.13
 
     steps:
       # Checkout the latest code from the repo
@@ -81,7 +79,10 @@ jobs:
       - name: Install xapian
         run: |
           set -xv
-          which python
+          PYTHON_BIN=$(which python)
+          PYTHON_PREFIX=$(python -c "import sys; print(sys.prefix)")
+          env
+          ls `which python`/../..
           sudo apt-get install \
              build-essential \
              doxygen \
@@ -97,9 +98,9 @@ jobs:
           tar -Jxvf xapian-core-$XAPIAN_VER.tar.xz
           mv "xapian-core-${XAPIAN_VER}" xapian-core          
           cd xapian-bindings-$XAPIAN_VER/
-          ./configure --prefix="$VIRTUAL_ENV" --with-python3 \
+          ./configure --prefix="$PYTHON_PREFIX" --with-python3 \
             --disable-documentation \
             --enable-maintainer-mode \
-            PYTHON3="$VIRTUAL_ENV/bin/python"
+            PYTHON3="$PYTHON_BIN"
           make -j && sudo make install
           python -c 'import xapian'
